@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<!-- saved from url=(0046)file:///C:/Users/whitt/Downloads/index_10.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodWay</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Gowun Dodum', sans-serif; background: #0d0d14; color: #f0eee8; min-height: 100vh; overflow-x: hidden; }
+  .bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.12; pointer-events: none; z-index: 0; }
+  .orb1 { width: 400px; height: 400px; background: #7b61ff; top: -100px; left: -100px; }
+  .orb2 { width: 300px; height: 300px; background: #ff6b6b; bottom: 50px; right: -50px; }
+
+  .page { display: none; position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 24px 80px; }
+  .page.active { display: block; animation: up 0.4s ease both; }
+  @keyframes up { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  .header { text-align: center; padding: 48px 0 28px; }
+  .logo { font-family: 'Black Han Sans', sans-serif; font-size: 2.2rem; background: linear-gradient(135deg, #a78bfa, #f472b6, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .logo-sub { font-size: 0.88rem; color: #555; margin-top: 6px; }
+
+  .steps { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 20px 0 36px; }
+  .step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .step { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: bold; transition: all 0.3s; }
+  .step.on { background: linear-gradient(135deg, #a78bfa, #f472b6); color: #fff; }
+  .step.done { background: #2a2a3e; color: #a78bfa; border: 1.5px solid #a78bfa; }
+  .step.off { background: #1a1a2e; color: #444; border: 1.5px solid #2a2a3e; }
+  .step-label { font-size: 0.72rem; color: #555; }
+  .step-label.on { color: #a78bfa; }
+  .step-line { width: 36px; height: 2px; background: #2a2a3e; margin-bottom: 18px; }
+
+  .question { font-size: 1.1rem; color: #c4bfda; text-align: center; margin-bottom: 6px; }
+  .question-sub { font-size: 0.83rem; color: #555; text-align: center; margin-bottom: 32px; }
+  .sec-title { font-size: 0.78rem; color: #a78bfa; letter-spacing: 0.15em; margin: 0 0 12px; }
+
+  /* 드롭다운 */
+  .dropdown-wrap { position: relative; margin-bottom: 16px; }
+  .dropdown-btn { width: 100%; padding: 14px 18px; background: #14142a; border: 1.5px solid #2a2a40; border-radius: 12px; color: #888; font-size: 0.95rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; }
+  .dropdown-btn:hover { border-color: #44446a; color: #ccc; }
+  .dropdown-btn.selected { border-color: #a78bfa; color: #e0d4ff; background: rgba(167,139,250,0.08); }
+  .dropdown-arrow { font-size: 0.75rem; transition: transform 0.2s; }
+  .dropdown-btn.open .dropdown-arrow { transform: rotate(180deg); }
+  .dropdown-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #1a1a2e; border: 1.5px solid #2a2a40; border-radius: 12px; max-height: 220px; overflow-y: auto; z-index: 100; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .dropdown-list.open { display: block; animation: up 0.2s ease both; }
+  .dropdown-item { padding: 12px 18px; cursor: pointer; font-size: 0.9rem; color: #999; transition: all 0.15s; border-bottom: 1px solid #22223a; }
+  .dropdown-item:last-child { border-bottom: none; }
+  .dropdown-item:hover { background: rgba(167,139,250,0.1); color: #e0d4ff; }
+  .dropdown-item.active-item { background: rgba(167,139,250,0.12); color: #c4b5fd; }
+  .dropdown-item.active-item::after { content: ' ✓'; color: #a78bfa; }
+  .dropdown-item.all { color: #fbbf24; font-weight: bold; }
+  .dropdown-list::-webkit-scrollbar { width: 4px; }
+  .dropdown-list::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 4px; }
+
+  /* 달력 */
+  .calendar-wrap { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .cal-title { font-size: 1rem; color: #e0d4ff; font-weight: bold; }
+  .cal-nav { background: none; border: 1.5px solid #2a2a40; border-radius: 8px; color: #888; width: 32px; height: 32px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+  .cal-nav:hover { border-color: #a78bfa; color: #a78bfa; }
+  .cal-days-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-bottom: 8px; }
+  .cal-day-name { font-size: 0.72rem; color: #555; padding: 4px 0; }
+  .cal-day-name:first-child { color: #f87171; }
+  .cal-day-name:last-child { color: #60a5fa; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; color: #888; border: 1.5px solid transparent; }
+  .cal-cell:hover:not(.empty):not(.past) { border-color: #a78bfa44; color: #e0d4ff; }
+  .cal-cell.empty { cursor: default; }
+  .cal-cell.past { color: #333; cursor: default; }
+  .cal-cell.today { color: #a78bfa; font-weight: bold; }
+  .cal-cell.selected-start { background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; }
+  .cal-cell.selected-end { background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; }
+  .cal-cell.in-range { background: rgba(167,139,250,0.15); color: #e0d4ff; }
+  .cal-cell.sun { color: #f87171; }
+  .cal-cell.sat { color: #60a5fa; }
+  .cal-cell.selected-start.sun,.cal-cell.selected-end.sun,.cal-cell.selected-start.sat,.cal-cell.selected-end.sat { color: #fff; }
+  .date-result { text-align: center; margin-top: 12px; font-size: 0.85rem; color: #a78bfa; min-height: 20px; }
+
+  /* 인원 */
+  .people-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .people-btn { padding: 14px 8px; background: #14142a; border: 1.5px solid #2a2a40; border-radius: 12px; color: #888; font-size: 0.82rem; text-align: center; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .people-btn:hover { border-color: #44446a; color: #ddd; }
+  .people-btn.selected { border-color: #f472b6; color: #fce7f3; background: rgba(244,114,182,0.1); }
+  .people-icon { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+  .people-count-wrap { display: flex; align-items: center; gap: 12px; background: #14142a; border: 1.5px solid #2a2a40; border-radius: 12px; padding: 12px 18px; margin-bottom: 16px; }
+  .people-count-label { font-size: 0.85rem; color: #888; flex: 1; }
+  .people-count-label b { color: #f472b6; }
+  .count-btn { width: 32px; height: 32px; border-radius: 50%; background: #1e1e36; border: 1.5px solid #2a2a40; color: #a78bfa; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-family: sans-serif; }
+  .count-btn:hover { border-color: #a78bfa; background: rgba(167,139,250,0.1); }
+  .count-num { font-size: 1.1rem; font-weight: bold; color: #f0eee8; min-width: 28px; text-align: center; }
+
+  /* 코스 범위 */
+  .range-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .range-card { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 14px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.25s; }
+  .range-card:hover { border-color: #44446a; transform: translateY(-2px); }
+  .range-card.selected { border-color: #a78bfa; background: rgba(167,139,250,0.08); box-shadow: 0 0 16px rgba(167,139,250,0.2); transform: translateY(-2px); }
+  .range-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+  .range-name { font-size: 0.95rem; font-weight: bold; color: #f0eee8; margin-bottom: 4px; }
+  .range-desc { font-size: 0.75rem; color: #666; line-height: 1.5; }
+
+  /* 요약 */
+  .summary { background: #111120; border: 1.5px solid #2a2a3a; border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; min-height: 48px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .summary-label { color: #555; font-size: 0.78rem; white-space: nowrap; }
+  .summary-tag { background: rgba(167,139,250,0.1); border: 1px solid #a78bfa44; color: #c4b5fd; border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; }
+  .summary-empty { color: #444; font-size: 0.85rem; }
+
+  /* 2페이지 */
+  .method-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+  .method-card { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 16px; padding: 28px 16px; text-align: center; cursor: pointer; transition: all 0.25s; }
+  .method-card:hover { border-color: #44446a; transform: translateY(-3px); }
+  .method-card.selected { transform: translateY(-3px); }
+  .method-card[data-method="ai"].selected { border-color: #a78bfa; background: rgba(167,139,250,0.08); box-shadow: 0 0 20px rgba(167,139,250,0.2); }
+  .method-card[data-method="manual"].selected { border-color: #34d399; background: rgba(52,211,153,0.08); box-shadow: 0 0 20px rgba(52,211,153,0.2); }
+  .method-icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+  .method-name { font-size: 1.05rem; font-weight: bold; color: #f0eee8; margin-bottom: 6px; }
+  .method-desc { font-size: 0.75rem; color: #666; line-height: 1.6; }
+
+  .ai-options { display: none; }
+  .ai-options.show { display: block; animation: up 0.3s ease both; }
+  .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+  .mood-card { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 14px; padding: 18px 10px; text-align: center; cursor: pointer; transition: all 0.25s; }
+  .mood-card:hover { transform: translateY(-2px); border-color: #44446a; }
+  .mood-card.selected { transform: translateY(-2px); }
+  .mood-card[data-mood="healing"].selected { border-color: #60a5fa; box-shadow: 0 0 16px rgba(96,165,250,0.2); background: rgba(96,165,250,0.07); }
+  .mood-card[data-mood="active"].selected { border-color: #fb923c; box-shadow: 0 0 16px rgba(251,146,60,0.2); background: rgba(251,146,60,0.07); }
+  .mood-card[data-mood="sensibility"].selected { border-color: #f472b6; box-shadow: 0 0 16px rgba(244,114,182,0.2); background: rgba(244,114,182,0.07); }
+  .mood-card[data-mood="social"].selected { border-color: #34d399; box-shadow: 0 0 16px rgba(52,211,153,0.2); background: rgba(52,211,153,0.07); }
+  .mood-card[data-mood="food"].selected { border-color: #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,0.2); background: rgba(251,191,36,0.07); }
+  .mood-card[data-mood="minimal"].selected { border-color: #94a3b8; box-shadow: 0 0 16px rgba(148,163,184,0.2); background: rgba(148,163,184,0.07); }
+  .mood-emoji { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .mood-name { font-size: 0.88rem; font-weight: bold; color: #f0eee8; margin-bottom: 3px; }
+  .mood-desc { font-size: 0.68rem; color: #777; line-height: 1.4; }
+
+  .tag-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .tag { padding: 7px 16px; border-radius: 999px; border: 1.5px solid #2a2a40; background: #14142a; color: #888; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'Gowun Dodum', sans-serif; }
+  .tag:hover { border-color: #4a4a70; color: #ddd; }
+  .tag.selected { border-color: #a78bfa; color: #e0d4ff; background: rgba(167,139,250,0.1); }
+
+  .slider-labels { display: flex; justify-content: space-between; font-size: 0.77rem; color: #555; margin-bottom: 10px; }
+  input[type=range] { width: 100%; -webkit-appearance: none; height: 4px; border-radius: 4px; outline: none; background: linear-gradient(to right, #a78bfa 50%, #2a2a40 50%); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #a78bfa, #f472b6); cursor: pointer; box-shadow: 0 0 8px rgba(167,139,250,0.5); }
+  .slider-val { text-align: center; margin-top: 10px; font-size: 0.85rem; color: #a78bfa; }
+
+  .manual-options { display: none; }
+  .manual-options.show { display: block; animation: up 0.3s ease both; }
+  .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .category-card { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 14px; padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .category-card:hover { border-color: #44446a; transform: translateY(-2px); }
+  .category-card.selected { border-color: #34d399; background: rgba(52,211,153,0.08); box-shadow: 0 0 14px rgba(52,211,153,0.15); transform: translateY(-2px); }
+  .category-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .category-name { font-size: 0.85rem; font-weight: bold; color: #f0eee8; margin-bottom: 3px; }
+  .category-desc { font-size: 0.68rem; color: #777; }
+
+  /* ===== 3페이지 ===== */
+  /* 로딩 */
+  .loading-wrap { text-align: center; padding: 60px 0; }
+  .loading-spinner { width: 48px; height: 48px; border: 4px solid #2a2a40; border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: #c4bfda; font-size: 1rem; margin-bottom: 8px; }
+  .loading-sub { color: #555; font-size: 0.83rem; }
+
+  /* 이동수단 선택 */
+  .transport-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+  .transport-btn { padding: 16px 8px; background: #14142a; border: 1.5px solid #2a2a40; border-radius: 14px; text-align: center; cursor: pointer; transition: all 0.2s; font-family: 'Gowun Dodum', sans-serif; }
+  .transport-btn:hover { border-color: #44446a; transform: translateY(-2px); }
+  .transport-btn.selected { border-color: #60a5fa; background: rgba(96,165,250,0.08); box-shadow: 0 0 14px rgba(96,165,250,0.2); transform: translateY(-2px); }
+  .transport-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .transport-name { font-size: 0.85rem; font-weight: bold; color: #f0eee8; margin-bottom: 3px; }
+  .transport-desc { font-size: 0.68rem; color: #777; }
+
+  /* 코스 카드 */
+  .course-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .course-card { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 16px; padding: 18px; position: relative; transition: all 0.2s; }
+  .course-card:hover { border-color: #44446a; }
+  .course-card.removed { opacity: 0.3; border-style: dashed; }
+  .course-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; background: linear-gradient(135deg, #7c3aed, #db2777); border-radius: 50%; font-size: 0.75rem; font-weight: bold; color: #fff; margin-bottom: 10px; }
+  .course-name { font-size: 1rem; font-weight: bold; color: #f0eee8; margin-bottom: 4px; }
+  .course-category { font-size: 0.75rem; color: #a78bfa; margin-bottom: 6px; }
+  .course-desc { font-size: 0.82rem; color: #888; line-height: 1.6; margin-bottom: 10px; }
+  .course-addr { font-size: 0.75rem; color: #555; margin-bottom: 12px; }
+  .course-actions { display: flex; gap: 8px; }
+  .course-remove-btn { padding: 6px 14px; background: transparent; border: 1.5px solid #3a3a5a; border-radius: 8px; color: #888; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .course-remove-btn:hover { border-color: #f87171; color: #f87171; }
+  .course-restore-btn { padding: 6px 14px; background: transparent; border: 1.5px solid #3a3a5a; border-radius: 8px; color: #888; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .course-restore-btn:hover { border-color: #34d399; color: #34d399; }
+  .course-kakao-btn { padding: 6px 14px; background: #fee500; border: none; border-radius: 8px; color: #333; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .course-kakao-btn:hover { background: #fdd835; }
+
+  /* 장소 추가 */
+  .add-place-wrap { background: #111120; border: 1.5px dashed #2a2a40; border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+  .add-place-title { font-size: 0.9rem; color: #c4bfda; margin-bottom: 14px; }
+  .add-mood-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .add-mood-btn { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #2a2a40; background: #14142a; color: #888; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'Gowun Dodum', sans-serif; }
+  .add-mood-btn:hover { border-color: #4a4a70; color: #ddd; }
+  .add-mood-btn.selected { border-color: #34d399; color: #6ee7b7; background: rgba(52,211,153,0.1); }
+  .add-search-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #1e1e36, #2a1a3e); border: 1.5px solid #a78bfa44; border-radius: 10px; color: #a78bfa; font-size: 0.88rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .add-search-btn:hover { background: rgba(167,139,250,0.1); }
+  .add-results { margin-top: 12px; display: none; }
+  .add-results.show { display: block; animation: up 0.3s ease both; }
+  .add-result-item { padding: 12px 14px; background: #16162a; border: 1.5px solid #2a2a40; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .add-result-info { flex: 1; }
+  .add-result-name { font-size: 0.88rem; color: #e0d4ff; margin-bottom: 2px; }
+  .add-result-addr { font-size: 0.72rem; color: #666; }
+  .add-result-btn { padding: 6px 12px; background: linear-gradient(135deg, #7c3aed, #db2777); border: none; border-radius: 8px; color: #fff; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; white-space: nowrap; margin-left: 10px; }
+
+  /* 코스 요약 */
+  .course-summary { background: #111120; border: 1.5px solid #2a2a3a; border-radius: 12px; padding: 16px 18px; margin-bottom: 24px; }
+  .course-summary-title { font-size: 0.78rem; color: #a78bfa; letter-spacing: 0.1em; margin-bottom: 10px; }
+  .course-summary-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .course-summary-item { font-size: 0.78rem; color: #c4bfda; background: rgba(167,139,250,0.08); border: 1px solid #a78bfa22; border-radius: 999px; padding: 3px 10px; }
+
+  /* 버튼 */
+  .back-btn { width: 100%; padding: 14px; background: transparent; border: 1.5px solid #2a2a40; border-radius: 16px; color: #666; font-size: 0.95rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.2s; margin-bottom: 12px; }
+  .back-btn:hover { border-color: #44446a; color: #aaa; }
+  /* 고정 뒤로가기 */
+  .fixed-back { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 999; display: none; }
+  .fixed-back.show { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .fixed-back-btn { width: 44px; height: 44px; background: #1a1a2e; border: 1.5px solid #2a2a40; border-radius: 50%; color: #888; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .fixed-back-btn:hover { border-color: #a78bfa; color: #a78bfa; background: rgba(167,139,250,0.1); }
+  .fixed-back-label { font-size: 0.65rem; color: #555; }
+  .cta { width: 100%; padding: 18px; background: linear-gradient(135deg, #7c3aed, #db2777); border: none; border-radius: 16px; color: #fff; font-size: 1.05rem; font-family: 'Black Han Sans', sans-serif; letter-spacing: 0.05em; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 24px rgba(124,58,237,0.3); opacity: 0.3; pointer-events: none; }
+  .cta.on { opacity: 1; pointer-events: all; }
+  .cta.on:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,58,237,0.5); }
+
+
+  /* 코스 카드 이미지 */
+  .course-img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+  .course-img-placeholder { width: 100%; height: 120px; background: linear-gradient(135deg, #1a1a2e, #2a2a40); border-radius: 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+
+  /* 즐겨찾기 버튼 */
+  .fav-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; padding: 4px; }
+  .fav-btn:hover { transform: scale(1.2); }
+
+  /* 보관함 버튼 */
+  .save-course-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #059669, #0d9488); border: none; border-radius: 12px; color: #fff; font-size: 0.95rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; transition: all 0.3s; margin-bottom: 12px; }
+  .save-course-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(5,150,105,0.4); }
+
+  /* 보관함 모달 */
+  .vault-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; align-items: center; justify-content: center; }
+  .vault-modal.show { display: flex; animation: fadeIn 0.2s ease; }
+  .vault-box { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 20px; padding: 28px 24px; width: 90%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column; gap: 16px; animation: up 0.3s ease; }
+  .vault-item { padding: 14px 16px; background: #111120; border: 1.5px solid #2a2a40; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+  .vault-item:hover { border-color: #a78bfa; }
+  .vault-item-title { font-size: 0.95rem; color: #e0d4ff; font-weight: bold; margin-bottom: 4px; }
+  .vault-item-sub { font-size: 0.75rem; color: #666; }
+  .vault-item-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .vault-load-btn { padding: 5px 12px; background: linear-gradient(135deg, #7c3aed, #db2777); border: none; border-radius: 8px; color: #fff; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .vault-del-btn { padding: 5px 12px; background: transparent; border: 1.5px solid #3a3a5a; border-radius: 8px; color: #888; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; }
+  .vault-del-btn:hover { border-color: #f87171; color: #f87171; }
+
+  /* 직접 담기 3페이지 */
+  .manual-page { display: none; }
+  .manual-page.active { display: block; animation: up 0.4s ease both; }
+  .manual-category-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .manual-tab { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #2a2a40; background: #14142a; color: #888; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'Gowun Dodum', sans-serif; }
+  .manual-tab:hover { border-color: #44446a; color: #ddd; }
+  .manual-tab.active { border-color: #34d399; color: #6ee7b7; background: rgba(52,211,153,0.1); }
+  .manual-place-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; margin-bottom: 16px; }
+  .manual-place-list::-webkit-scrollbar { width: 4px; }
+  .manual-place-list::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 4px; }
+  .manual-place-item { padding: 12px 14px; background: #14142a; border: 1.5px solid #2a2a40; border-radius: 12px; display: flex; align-items: center; gap: 10px; transition: all 0.2s; cursor: pointer; }
+  .manual-place-item:hover { border-color: #44446a; }
+  .manual-place-item.selected { border-color: #34d399; background: rgba(52,211,153,0.07); }
+  .manual-place-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #2a2a40; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .manual-place-info { flex: 1; }
+  .manual-place-name { font-size: 0.9rem; color: #e0d4ff; margin-bottom: 2px; font-weight: bold; }
+  .manual-place-addr { font-size: 0.72rem; color: #666; }
+  .manual-place-check { font-size: 1.2rem; color: #34d399; }
+  .manual-selected-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .manual-selected-item { padding: 10px 14px; background: rgba(52,211,153,0.07); border: 1.5px solid #34d399; border-radius: 10px; display: flex; align-items: center; gap: 10px; }
+  .manual-selected-num { width: 24px; height: 24px; background: linear-gradient(135deg, #7c3aed, #db2777); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #fff; font-weight: bold; flex-shrink: 0; }
+  .manual-selected-name { flex: 1; font-size: 0.88rem; color: #e0d4ff; }
+  .manual-time-input { padding: 4px 8px; background: #0d0d14; border: 1px solid #2a2a40; border-radius: 6px; color: #a78bfa; font-size: 0.78rem; font-family: 'Gowun Dodum', sans-serif; width: 70px; }
+  .manual-remove-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 1rem; }
+
+
+  /* 숙소/장소 검색 모달 */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .modal-box { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 20px; padding: 28px 24px; width: 90%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column; gap: 16px; animation: up 0.3s ease; }
+  .modal-title { font-size: 1rem; font-weight: bold; color: #f0eee8; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: none; border: none; color: #666; font-size: 1.3rem; cursor: pointer; transition: color 0.2s; }
+  .modal-close:hover { color: #f87171; }
+  .modal-search-wrap { display: flex; gap: 8px; }
+  .modal-search-input { flex: 1; padding: 12px 16px; background: #0d0d14; border: 1.5px solid #2a2a40; border-radius: 10px; color: #f0eee8; font-size: 0.9rem; font-family: 'Gowun Dodum', sans-serif; outline: none; }
+  .modal-search-input:focus { border-color: #a78bfa; }
+  .modal-search-btn { padding: 12px 18px; background: linear-gradient(135deg, #7c3aed, #db2777); border: none; border-radius: 10px; color: #fff; font-size: 0.88rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; white-space: nowrap; }
+  .modal-results { overflow-y: auto; flex: 1; }
+  .modal-results::-webkit-scrollbar { width: 4px; }
+  .modal-results::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 4px; }
+  .modal-result-item { padding: 14px 16px; border-bottom: 1px solid #22223a; cursor: pointer; transition: all 0.15s; border-radius: 10px; margin-bottom: 4px; }
+  .modal-result-item:hover { background: rgba(167,139,250,0.1); }
+  .modal-result-name { font-size: 0.95rem; color: #e0d4ff; margin-bottom: 4px; font-weight: bold; }
+  .modal-result-addr { font-size: 0.78rem; color: #666; }
+  .modal-result-category { font-size: 0.72rem; color: #a78bfa; margin-top: 2px; }
+  .modal-empty { text-align: center; color: #555; font-size: 0.88rem; padding: 40px 0; }
+
+
+  /* 장소 상세 모달 */
+  .detail-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; align-items: center; justify-content: center; }
+  .detail-modal.show { display: flex; animation: fadeIn 0.2s ease; }
+  .detail-box { background: #14142a; border: 1.5px solid #2a2a40; border-radius: 20px; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; animation: up 0.3s ease; }
+  .detail-img { width: 100%; height: 200px; object-fit: cover; border-radius: 18px 18px 0 0; }
+  .detail-content { padding: 24px; }
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .detail-title { font-size: 1.2rem; font-weight: bold; color: #f0eee8; }
+  .detail-type { font-size: 0.75rem; color: #a78bfa; margin-top: 4px; }
+  .detail-info { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .detail-info-row { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; }
+  .detail-info-label { color: #a78bfa; min-width: 60px; font-size: 0.78rem; }
+  .detail-info-value { color: #c4bfda; flex: 1; line-height: 1.5; }
+  .detail-overview { font-size: 0.83rem; color: #888; line-height: 1.8; margin-bottom: 16px; }
+  .detail-kakao-btn { width: 100%; padding: 12px; background: #fee500; border: none; border-radius: 10px; color: #333; font-size: 0.9rem; font-family: 'Gowun Dodum', sans-serif; cursor: pointer; font-weight: bold; }
+
+
+  /* 날짜별 탭 */
+  .day-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .day-tab { padding: 8px 16px; border-radius: 999px; border: 1.5px solid #2a2a40; background: #14142a; color: #888; font-size: 0.82rem; cursor: pointer; white-space: nowrap; transition: all 0.2s; font-family: 'Gowun Dodum', sans-serif; }
+  .day-tab:hover { border-color: #44446a; color: #ddd; }
+  .day-tab.active { border-color: #a78bfa; color: #e0d4ff; background: rgba(167,139,250,0.1); }
+
+
+  .weather-wrap { background: #111120; border: 1.5px solid #2a2a3a; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .weather-icon { font-size: 2rem; }
+  .weather-info { flex: 1; }
+  .weather-temp { font-size: 1.1rem; font-weight: bold; color: #f0eee8; }
+  .weather-desc { font-size: 0.78rem; color: #888; margin-top: 2px; }
+  .weather-extra { font-size: 0.75rem; color: #555; margin-top: 2px; }
+
+
+  /* 카카오맵 인라인 지도 */
+  .map-wrap { width: 100%; height: 300px; border-radius: 14px; overflow: hidden; margin-bottom: 24px; border: 1.5px solid #2a2a40; }
+
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px); background: #1e1e30; border: 1px solid #3a3a5a; border-radius: 12px; padding: 11px 22px; font-size: 0.84rem; color: #c4bfda; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+<script src="./index_files/sdk.js.다운로드"></script><script charset="UTF-8" src="./index_files/kakao.js.다운로드"></script><script charset="UTF-8" src="./index_files/services.js.다운로드"></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=3ba129dcad84b082e9642ab10cc3d360&libraries=services&autoload=false"></script>
+<script>
+window.addEventListener('load', function() {
+  kakao.maps.load(function() {
+    window.kakaoLoaded = true;
+    console.log('✅ 카카오 SDK 로드 완료');
+  });
+});
+</script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=3ba129dcad84b082e9642ab10cc3d360&libraries=services&autoload=false"></script>
+<script>
+window.addEventListener('load', function() {
+  kakao.maps.load(function() {
+    window.kakaoLoaded = true;
+    console.log('✅ 카카오 SDK 로드 완료');
+  });
+});
+</script>
+</head>
+<body>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<!-- ===== 1페이지 ===== -->
+<div class="page active" id="page1">
+  <div class="header"><div class="logo">MoodWay</div><div class="logo-sub">기분에 맞는 길을 찾아드려요</div></div>
+  <div class="steps">
+    <div class="step-item"><div class="step on">1</div><div class="step-label on">기본정보</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step off">2</div><div class="step-label">코스방식</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step off">3</div><div class="step-label">코스</div></div>
+  </div>
+  <div class="question">여행 기본 정보를 알려주세요 ✈️</div>
+  <div class="question-sub">지역, 날짜, 인원을 선택하면 시작할 수 있어요</div>
+
+  <div class="sec-title">✦ 시 / 도</div>
+  <div class="dropdown-wrap">
+    <button class="dropdown-btn" id="sidoBtn" onclick="toggleDropdown(&#39;sido&#39;)">
+      <span id="sidoLabel">시/도를 선택해주세요</span><span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="dropdown-list" id="sidoList">
+      <div class="dropdown-item" onclick="selectSido(&#39;서울&#39;,&#39;1&#39;)">서울특별시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;경기&#39;,&#39;31&#39;)">경기도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;인천&#39;,&#39;2&#39;)">인천광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;강원&#39;,&#39;32&#39;)">강원특별자치도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;충북&#39;,&#39;33&#39;)">충청북도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;충남&#39;,&#39;34&#39;)">충청남도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;세종&#39;,&#39;8&#39;)">세종특별자치시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;대전&#39;,&#39;3&#39;)">대전광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;전북&#39;,&#39;37&#39;)">전북특별자치도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;전남&#39;,&#39;38&#39;)">전라남도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;광주&#39;,&#39;5&#39;)">광주광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;경북&#39;,&#39;35&#39;)">경상북도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;경남&#39;,&#39;36&#39;)">경상남도</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;대구&#39;,&#39;4&#39;)">대구광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;부산&#39;,&#39;6&#39;)">부산광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;울산&#39;,&#39;7&#39;)">울산광역시</div>
+      <div class="dropdown-item" onclick="selectSido(&#39;제주&#39;,&#39;39&#39;)">제주특별자치도</div>
+    </div>
+  </div>
+
+  <div class="sec-title">✦ 구 / 군</div>
+  <div class="dropdown-wrap">
+    <button class="dropdown-btn" id="sigunguBtn" onclick="toggleDropdown(&#39;sigungu&#39;)" disabled="" style="opacity:0.4;cursor:not-allowed">
+      <span id="sigunguLabel">시/도를 먼저 선택해주세요</span><span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="dropdown-list" id="sigunguList"></div>
+  </div>
+
+  <div class="sec-title" style="margin-top:24px">✦ 여행 날짜</div>
+  <div class="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="changeMonth(-1)">◀</button>
+      <div class="cal-title" id="calTitle">2026년 5월</div>
+      <button class="cal-nav" onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="cal-days-header">
+      <div class="cal-day-name">일</div><div class="cal-day-name">월</div>
+      <div class="cal-day-name">화</div><div class="cal-day-name">수</div>
+      <div class="cal-day-name">목</div><div class="cal-day-name">금</div>
+      <div class="cal-day-name">토</div>
+    </div>
+    <div class="cal-grid" id="calGrid"><div class="cal-cell empty"></div><div class="cal-cell empty"></div><div class="cal-cell empty"></div><div class="cal-cell empty"></div><div class="cal-cell empty"></div><div class="cal-cell past">1</div><div class="cal-cell sat past">2</div><div class="cal-cell sun past">3</div><div class="cal-cell past">4</div><div class="cal-cell past">5</div><div class="cal-cell past">6</div><div class="cal-cell past">7</div><div class="cal-cell past">8</div><div class="cal-cell sat past">9</div><div class="cal-cell sun past">10</div><div class="cal-cell past">11</div><div class="cal-cell past">12</div><div class="cal-cell past">13</div><div class="cal-cell past">14</div><div class="cal-cell past">15</div><div class="cal-cell sat past">16</div><div class="cal-cell sun past">17</div><div class="cal-cell past">18</div><div class="cal-cell past">19</div><div class="cal-cell past">20</div><div class="cal-cell past">21</div><div class="cal-cell past">22</div><div class="cal-cell sat past">23</div><div class="cal-cell sun past">24</div><div class="cal-cell past">25</div><div class="cal-cell past">26</div><div class="cal-cell past">27</div><div class="cal-cell past">28</div><div class="cal-cell today">29</div><div class="cal-cell sat">30</div><div class="cal-cell sun">31</div></div>
+    <div class="date-result" id="dateResult">날짜를 선택해주세요</div>
+  </div>
+
+  <div class="sec-title">✦ 동행 인원</div>
+  <div class="people-grid">
+    <button class="people-btn" onclick="pickPeople(this,&#39;혼자&#39;)"><span class="people-icon">🧍</span>혼자</button>
+    <button class="people-btn" onclick="pickPeople(this,&#39;2명&#39;)"><span class="people-icon">👤</span>2명</button>
+    <button class="people-btn" onclick="pickPeople(this,&#39;친구들&#39;)"><span class="people-icon">👥</span>친구들</button>
+    <button class="people-btn" onclick="pickPeople(this,&#39;가족&#39;)"><span class="people-icon">👨‍👩‍👧</span>가족</button>
+  </div>
+
+  <!-- 2명 선택시: 커플/친구 선택 -->
+  <div id="twoTypeWrap" style="display:none;margin-bottom:12px;animation:up 0.3s ease both">
+    <div class="sec-title" style="margin-bottom:10px">✦ 어떤 사이인가요?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="people-btn" id="coupleBtn" onclick="pickTwoType(&#39;커플&#39;)"><span class="people-icon">💑</span>커플</button>
+      <button class="people-btn" id="friendBtn" onclick="pickTwoType(&#39;친구&#39;)"><span class="people-icon">🤝</span>친구 2명</button>
+    </div>
+  </div>
+
+  <!-- 친구들/가족 선택시: 인원수 -->
+  <div class="people-count-wrap" id="peopleCountWrap" style="display:none">
+    <div class="people-count-label">총 인원: <b id="peopleCountLabel">3명</b></div>
+    <button class="count-btn" onclick="changeCount(-1)">−</button>
+    <div class="count-num" id="peopleCount">3</div>
+    <button class="count-btn" onclick="changeCount(1)">+</button>
+  </div>
+  <div id="familyTypeWrap" style="display:none;margin-bottom:12px">
+    <div class="sec-title" style="margin-bottom:10px">✦ 동행 구성</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="tag" id="familyKids" onclick="toggleFamilyType('kids')">👶 아이 있음</button>
+      <button class="tag" id="familyElder" onclick="toggleFamilyType('elder')">👴 어르신 있음</button>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:8px">✦ 코스 범위</div>
+  <div class="range-wrap">
+    <div class="range-card" onclick="selectRange('all',this)">
+      <span class="range-icon">🗺️</span>
+      <div class="range-name">지역 전체</div>
+      <div class="range-desc">선택한 지역 전체에서 코스를 짜드려요</div>
+    </div>
+    <div class="range-card" onclick="selectRange('hotel',this)">
+      <span class="range-icon">🏨</span>
+      <div class="range-name">숙소 주변</div>
+      <div class="range-desc">숙소 근처 위주로 코스를 짜드려요</div>
+    </div>
+  </div>
+
+    <div id="hotelAddrWrap" style="display:none;margin-bottom:16px">
+    <div class="sec-title">✦ 숙소 검색</div>
+    <button onclick="openHotelModal()" style="width:100%;padding:13px 18px;background:#14142a;border:1.5px solid #2a2a40;border-radius:12px;color:#888;font-size:0.9rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px">
+      <span>🔍</span><span id="hotelBtnText">숙소를 검색해주세요</span>
+    </button>
+    <div id="hotelAddrConfirm" style="display:none;margin-top:8px;padding:12px 16px;background:rgba(167,139,250,0.08);border:1.5px solid #a78bfa44;border-radius:10px;align-items:center;gap:10px">
+      <span style="font-size:0.88rem;color:#c4b5fd;flex:1" id="hotelAddrText"></span>
+      <button onclick="clearHotelAddr()" style="background:none;border:none;color:#555;cursor:pointer;font-size:1rem">✕</button>
+    </div>
+  </div>
+
+  <div class="sec-title">✦ 선택 확인</div>
+  <div class="summary" id="summary1"><span class="summary-empty">아직 선택된 정보가 없어요</span></div>
+  <button class="cta" id="cta1" onclick="goPage(2)">코스 방식 선택하러 가기 →</button>
+</div>
+
+<!-- ===== 2페이지 ===== -->
+<div class="page" id="page2">
+  <div class="header"><div class="logo">MoodWay</div><div class="logo-sub">기분에 맞는 길을 찾아드려요</div></div>
+  <div class="steps">
+    <div class="step-item"><div class="step done">✓</div><div class="step-label">기본정보</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step on">2</div><div class="step-label on">코스방식</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step off">3</div><div class="step-label">코스</div></div>
+  </div>
+  <div class="question">코스를 어떻게 만들까요? 🗺️</div>
+  <div class="question-sub">원하는 방식을 선택해주세요</div>
+
+  <div class="sec-title">✦ 코스 생성 방식</div>
+  <div class="method-wrap">
+    <div class="method-card" data-method="ai" onclick="pickMethod(this,&#39;ai&#39;)">
+      <span class="method-icon">🤖</span>
+      <div class="method-name">AI 자동 추천</div>
+      <div class="method-desc">성향만 알려주면 AI가 최적의 코스를 만들어드려요</div>
+    </div>
+    <div class="method-card" data-method="manual" onclick="pickMethod(this,&#39;manual&#39;)">
+      <span class="method-icon">✋</span>
+      <div class="method-name">직접 담기</div>
+      <div class="method-desc">카테고리별로 원하는 장소를 직접 골라서 코스를 만들어요</div>
+    </div>
+  </div>
+
+  <div class="ai-options" id="aiOptions">
+    <div class="sec-title" style="margin-top:8px">✦ 여행 무드</div>
+    <div class="mood-grid">
+      <div class="mood-card" data-mood="healing" onclick="pickMood(this)"><span class="mood-emoji">🌿</span><div class="mood-name">힐링</div><div class="mood-desc">조용히 쉬고 싶어요</div></div>
+      <div class="mood-card" data-mood="active" onclick="pickMood(this)"><span class="mood-emoji">⚡</span><div class="mood-name">액티브</div><div class="mood-desc">활동적으로 즐기고 싶어요</div></div>
+      <div class="mood-card" data-mood="sensibility" onclick="pickMood(this)"><span class="mood-emoji">🎨</span><div class="mood-name">감성</div><div class="mood-desc">인스타 감성 가득한 곳</div></div>
+      <div class="mood-card" data-mood="social" onclick="pickMood(this)"><span class="mood-emoji">🎉</span><div class="mood-name">소셜</div><div class="mood-desc">친구들과 왁자지껄하게</div></div>
+      <div class="mood-card" data-mood="food" onclick="pickMood(this)"><span class="mood-emoji">🍜</span><div class="mood-name">미식</div><div class="mood-desc">맛집 탐방이 목표예요</div></div>
+
+    </div>
+    <div class="sec-title" style="margin-top:20px">✦ 분위기 태그</div>
+    <div class="tag-wrap">
+      <span class="tag" onclick="toggleTag(this)">#로컬감성</span>
+      <span class="tag" onclick="toggleTag(this)">#뷰맛집</span>
+      <span class="tag" onclick="toggleTag(this)">#카페투어</span>
+      <span class="tag" onclick="toggleTag(this)">#역사문화</span>
+      <span class="tag" onclick="toggleTag(this)">#자연힐링</span>
+      <span class="tag" onclick="toggleTag(this)">#야경</span>
+      <span class="tag" onclick="toggleTag(this)">#숨은명소</span>
+      <span class="tag" onclick="toggleTag(this)">#SNS핫플</span>
+      <span class="tag" onclick="toggleTag(this)">#전통시장</span>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:10px;background:#14142a;border:1.5px solid #2a2a40;border-radius:10px;padding:12px 16px;cursor:pointer" onclick="toggleLazy(this)" id="lazyWrap">
+      <div style="width:20px;height:20px;border-radius:6px;border:1.5px solid #2a2a40;background:#0d0d14;display:flex;align-items:center;justify-content:center;transition:all 0.2s" id="lazyCheck"></div>
+      <span style="font-size:0.88rem;color:#888">🛋️ 걷기 귀찮아요 (가까운 장소 위주로)</span>
+    </div>
+  </div>
+
+  <div class="manual-options" id="manualOptions">
+    <div style="padding:20px;background:#111120;border:1.5px solid #2a2a3a;border-radius:14px;text-align:center;margin-top:8px">
+      <div style="font-size:2rem;margin-bottom:10px">✋</div>
+      <div style="font-size:0.95rem;color:#c4bfda;margin-bottom:6px">직접 장소를 선택해서 코스를 만들어요</div>
+      <div style="font-size:0.8rem;color:#555">다음 페이지에서 카테고리별로 장소를 골라보세요</div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px">
+    <button class="back-btn" onclick="goPage(1)">← 기본 정보 다시 선택</button>
+    <button class="cta" id="cta2" onclick="startCourse()">코스 추천받기 →</button>
+  </div>
+</div>
+
+<!-- ===== 3페이지 ===== -->
+<div class="page" id="page3">
+  <div class="header">
+    <div class="logo">MoodWay</div>
+    <div class="logo-sub">기분에 맞는 길을 찾아드려요</div>
+    <button onclick="openVaultModal()" style="margin-top:10px;padding:6px 16px;background:#111120;border:1.5px solid #2a2a3a;border-radius:999px;color:#a78bfa;font-size:0.8rem;font-family:&#39;Gowun Dodum&#39;,sans-serif;cursor:pointer">💾 보관함</button>
+  </div>
+  <div class="steps">
+    <div class="step-item"><div class="step done">✓</div><div class="step-label">기본정보</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step done">✓</div><div class="step-label">코스방식</div></div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step on">3</div><div class="step-label on">코스</div></div>
+  </div>
+
+  <!-- 뒤로가기 -->
+  <div style="margin-bottom:16px">
+    <button class="back-btn" onclick="goPage(2)">← 성향 다시 선택</button>
+  </div>
+
+  <!-- 로딩 -->
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">TourAPI에서 장소를 검색하고 있어요...</div>
+    <div class="loading-sub">잠시만 기다려주세요 🌍</div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="resultWrap" style="display:none">
+    <div class="question" id="courseTitle">AI 추천 코스</div>
+    <div class="question-sub" id="courseSubtitle">나만의 여행 코스가 완성됐어요!</div>
+
+    <!-- 카카오맵 인라인 지도 -->
+    <div class="sec-title" style="margin-top:24px">✦ 코스 지도</div>
+    <div class="map-wrap" id="inlineMap"></div>
+
+    <!-- 이동수단 -->
+    <div class="sec-title" style="margin-top:8px">✦ 이동 수단</div>
+    <div class="transport-wrap">
+      <div class="transport-btn" onclick="pickTransport(this,&#39;walk&#39;)">
+        <span class="transport-icon">🚶</span>
+        <div class="transport-name">도보</div>
+        <div class="transport-desc">걸어서 이동</div>
+      </div>
+      <div class="transport-btn" onclick="pickTransport(this,&#39;car&#39;)">
+        <span class="transport-icon">🚗</span>
+        <div class="transport-name">자동차</div>
+        <div class="transport-desc">차로 이동</div>
+      </div>
+      <div class="transport-btn" onclick="pickTransport(this,&#39;traffic&#39;)">
+        <span class="transport-icon">🚌</span>
+        <div class="transport-name">대중교통</div>
+        <div class="transport-desc">버스/지하철</div>
+      </div>
+    </div>
+
+    <!-- 날씨 정보 -->
+    <div id="weatherWrap" style="display:none">
+      <div class="sec-title">✦ 여행지 날씨</div>
+      <div class="weather-wrap" id="weatherCard">
+        <div class="weather-icon" id="weatherIcon">⛅</div>
+        <div class="weather-info">
+          <div class="weather-temp" id="weatherTemp">--°C</div>
+          <div class="weather-desc" id="weatherDesc">날씨 불러오는 중...</div>
+          <div class="weather-extra" id="weatherExtra"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 코스 요약 -->
+    <div class="sec-title">✦ 코스 요약</div>
+    <div class="course-summary">
+      <div class="course-summary-title">📍 방문 순서</div>
+      <div class="course-summary-list" id="courseSummaryList"></div>
+    </div>
+
+    <!-- 날짜별 탭 -->
+    <div class="day-tabs" id="dayTabs"></div>
+
+    <!-- 코스 카드 목록 -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="sec-title" style="margin-bottom:0">✦ 코스 상세</div>
+      <button onclick="sortByTime()" style="padding:5px 14px;background:#14142a;border:1.5px solid #a78bfa44;border-radius:999px;color:#a78bfa;font-size:0.75rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer">⏰ 시간순 정렬</button>
+    </div>
+    <div class="course-list" id="courseList"></div>
+
+    <!-- 장소 추가 -->
+    <div class="sec-title">✦ 장소 추가하기</div>
+    <div class="add-place-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="add-place-title" style="margin-bottom:0">➕ 원하는 장소를 추가해보세요</div>
+        <button onclick="openAddPlacePage()" style="padding:6px 14px;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:8px;color:#fff;font-size:0.78rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer">전체보기 →</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input type="text" id="addSearchInput" placeholder="장소 이름으로 검색 (예: 경복궁, 광안리)"
+          style="flex:1;padding:10px 14px;background:#0d0d14;border:1.5px solid #2a2a40;border-radius:10px;color:#f0eee8;font-size:0.85rem;font-family:'Gowun Dodum',sans-serif;outline:none"
+          onkeydown="if(event.key==='Enter') searchAddByKeyword()">
+        <button onclick="searchAddByKeyword()" style="padding:10px 16px;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:10px;color:#fff;font-size:0.85rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer">검색</button>
+      </div>
+      <div class="add-mood-grid">
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;관광지&#39;)">🏛️ 관광지</button>
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;맛집&#39;)">🍽️ 맛집</button>
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;카페&#39;)">☕ 카페</button>
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;자연&#39;)">🌿 자연</button>
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;액티비티&#39;)">🎯 액티비티</button>
+        <button class="add-mood-btn" onclick="toggleAddMood(this,&#39;쇼핑&#39;)">🛍️ 쇼핑</button>
+      </div>
+      <button class="add-search-btn" onclick="searchAddPlace()">이 성향으로 장소 찾기</button>
+      <div class="add-results" id="addResults"></div>
+    </div>
+
+    <!-- 보관함 저장 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <button class="save-course-btn" style="margin-bottom:0" onclick="saveCourse()">💾 보관함에 저장</button>
+      <button class="save-course-btn" style="margin-bottom:0;background:linear-gradient(135deg,#0369a1,#0891b2)" onclick="copyCourseText()">📋 텍스트 복사</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <button class="save-course-btn" style="margin-bottom:0;background:linear-gradient(135deg,#059669,#0d9488)" onclick="shareKakao()">💬 카카오톡 공유</button>
+      <button class="save-course-btn" style="margin-bottom:0;background:linear-gradient(135deg,#d97706,#b45309)" onclick="shareURL()">🔗 링크 복사</button>
+    </div>
+
+    <!-- 카카오맵 길찾기 버튼 -->
+    <button class="cta on" id="kakaoRouteBtn" onclick="openKakaoRoute()" style="margin-top:0">
+      🗺️ 카카오맵에서 길찾기
+    </button>
+  </div>
+
+  <!-- 직접 담기 페이지 -->
+  <div id="manualPickWrap" style="display:none">
+    <div class="question">직접 코스 만들기 ✋</div>
+    <div class="question-sub">카테고리를 선택하고 장소를 골라보세요</div>
+
+    <!-- 검색 -->
+    <div class="sec-title" style="margin-top:16px">✦ 장소 검색</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input type="text" id="manualSearchInput" placeholder="장소 이름으로 검색 (예: 경복궁)"
+        style="flex:1;padding:12px 16px;background:#14142a;border:1.5px solid #2a2a40;border-radius:12px;color:#f0eee8;font-size:0.9rem;font-family:'Gowun Dodum',sans-serif;outline:none"
+        onkeydown="if(event.key==='Enter') searchManualPlace()">
+      <button onclick="searchManualPlace()" style="padding:12px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:12px;color:#fff;font-size:0.88rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer">검색</button>
+    </div>
+    <!-- 카테고리 탭 -->
+    <div class="sec-title">✦ 카테고리</div>
+    <div class="manual-category-tabs">
+      <button class="manual-tab active" onclick="switchManualTab(this,&#39;관광지&#39;,&#39;12&#39;)">🏛️ 관광지</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;맛집&#39;,&#39;39&#39;)">🍽️ 맛집</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;카페&#39;,&#39;39&#39;)">☕ 카페</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;자연&#39;,&#39;12&#39;)">🌿 자연</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;액티비티&#39;,&#39;28&#39;)">🎯 액티비티</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;쇼핑&#39;,&#39;38&#39;)">🛍️ 쇼핑</button>
+      <button class="manual-tab" onclick="switchManualTab(this,&#39;즐겨찾기&#39;,&#39;fav&#39;)">❤️ 즐겨찾기</button>
+    </div>
+
+    <!-- 장소 목록 -->
+    <div class="sec-title">✦ 장소 선택</div>
+    <div class="manual-place-list" id="manualPlaceList">
+      <div style="text-align:center;color:#555;padding:30px">카테고리를 선택해주세요</div>
+    </div>
+
+    <!-- 선택된 코스 -->
+    <div class="sec-title">✦ 내 코스 <span style="color:#555;font-size:0.72rem;letter-spacing:0">(순서대로 담기)</span></div>
+    <div class="manual-selected-list" id="manualSelectedList">
+      <div style="text-align:center;color:#555;padding:20px;font-size:0.85rem">장소를 선택하면 여기에 추가돼요</div>
+    </div>
+
+    <button class="back-btn" onclick="goPage(2)">← 코스 방식 다시 선택</button>
+    <button class="cta on" onclick="finishManualCourse()" style="margin-top:0">이 코스로 확정하기 →</button>
+  </div>
+</div>
+
+<!-- 보관함 모달 -->
+<div class="vault-modal" id="vaultModal" onclick="closeVaultModal(event)">
+  <div class="vault-box">
+    <div class="modal-title">
+      💾 코스 보관함
+      <button class="modal-close" onclick="document.getElementById(&#39;vaultModal&#39;).classList.remove(&#39;show&#39;)">✕</button>
+    </div>
+    <div id="vaultList" style="overflow-y:auto;flex:1">
+      <div class="modal-empty">저장된 코스가 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- 고정 뒤로가기 -->
+<div class="fixed-back" id="fixedBack">
+  <button class="fixed-back-btn" id="fixedBackBtn" onclick="fixedBackClick()">←</button>
+  <div class="fixed-back-label">뒤로</div>
+</div>
+
+
+<!-- 숙소 검색 모달 -->
+<div class="modal-overlay" id="hotelModal" onclick="closeHotelModal(event)">
+  <div class="modal-box">
+    <div class="modal-title">
+      🏨 숙소 검색
+      <button class="modal-close" onclick="document.getElementById('hotelModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-search-wrap">
+      <input class="modal-search-input" id="modalSearchInput" placeholder="숙소 이름 또는 주소 입력"
+        onkeydown="if(event.key==='Enter') searchHotelModal()">
+      <button class="modal-search-btn" onclick="searchHotelModal()">검색</button>
+    </div>
+    <div class="modal-results" id="modalResults">
+      <div class="modal-empty">숙소를 검색해보세요 🔍</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 장소 상세 모달 -->
+<div class="detail-modal" id="detailModal" onclick="closeDetailModal(event)">
+  <div class="detail-box" id="detailBox">
+    <div style="text-align:center;padding:40px;color:#555">불러오는 중...</div>
+  </div>
+</div>
+
+
+<!-- 장소 전체보기 페이지 -->
+<div id="addPlacePage" style="display:none;position:fixed;inset:0;background:#0d0d14;z-index:9998;overflow-y:auto">
+  <div style="max-width:680px;margin:0 auto;padding:24px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+      <button onclick="closeAddPlacePage()" style="background:none;border:1.5px solid #2a2a40;border-radius:50%;width:36px;height:36px;color:#888;cursor:pointer;font-size:1rem">←</button>
+      <div style="font-size:1.1rem;font-weight:bold;color:#f0eee8">장소 찾기</div>
+    </div>
+
+    <!-- 검색 -->
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input type="text" id="fullSearchInput" placeholder="장소 이름으로 검색"
+        style="flex:1;padding:12px 16px;background:#14142a;border:1.5px solid #2a2a40;border-radius:12px;color:#f0eee8;font-size:0.9rem;font-family:'Gowun Dodum',sans-serif;outline:none"
+        onkeydown="if(event.key==='Enter') fullSearchPlace()">
+      <button onclick="fullSearchPlace()" style="padding:12px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:12px;color:#fff;font-size:0.88rem;font-family:'Gowun Dodum',sans-serif;cursor:pointer">검색</button>
+    </div>
+
+    <!-- 카테고리 탭 -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="manual-tab active" onclick="switchFullTab(this,'관광지','12')">🏛️ 관광지</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'맛집','39')">🍽️ 맛집</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'카페','39')">☕ 카페</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'자연','12')">🌿 자연</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'액티비티','28')">🎯 액티비티</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'쇼핑','38')">🛍️ 쇼핑</button>
+      <button class="manual-tab" onclick="switchFullTab(this,'즐겨찾기','fav')">❤️ 즐겨찾기</button>
+    </div>
+
+    <!-- 장소 목록 -->
+    <div id="fullPlaceList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 코랩 서버 주소 (코랩 재시작시 변경 필요)
+  const SERVER_URL = 'https://twine-vitalize-stingray.ngrok-free.dev';
+
+  // TourAPI 지역코드
+  const sidoCodeMap = { '서울':'1','부산':'6','제주':'39','경주':'35','강릉':'32','전주':'37','여수':'38','인천':'2','대구':'4','대전':'3','광주':'5' };
+    const sigunguData = {
+    서울: [{name:'전체',code:''},{name:'강남구',code:'1'},{name:'강동구',code:'2'},{name:'강북구',code:'3'},{name:'강서구',code:'4'},{name:'관악구',code:'5'},{name:'광진구',code:'6'},{name:'구로구',code:'7'},{name:'금천구',code:'8'},{name:'노원구',code:'9'},{name:'도봉구',code:'10'},{name:'동대문구',code:'11'},{name:'동작구',code:'12'},{name:'마포구',code:'13'},{name:'서대문구',code:'14'},{name:'서초구',code:'15'},{name:'성동구',code:'16'},{name:'성북구',code:'17'},{name:'송파구',code:'18'},{name:'양천구',code:'19'},{name:'영등포구',code:'20'},{name:'용산구',code:'21'},{name:'은평구',code:'22'},{name:'종로구',code:'23'},{name:'중구',code:'24'},{name:'중랑구',code:'25'}],
+    인천: [{name:'전체',code:''},{name:'계양구',code:'1'},{name:'남동구',code:'2'},{name:'동구',code:'3'},{name:'미추홀구',code:'4'},{name:'부평구',code:'5'},{name:'서구',code:'6'},{name:'연수구',code:'7'},{name:'중구',code:'8'},{name:'강화군',code:'9'},{name:'옹진군',code:'10'}],
+    대전: [{name:'전체',code:''},{name:'대덕구',code:'1'},{name:'동구',code:'2'},{name:'서구',code:'3'},{name:'유성구',code:'4'},{name:'중구',code:'5'}],
+    대구: [{name:'전체',code:''},{name:'남구',code:'1'},{name:'달서구',code:'2'},{name:'달성군',code:'3'},{name:'동구',code:'4'},{name:'북구',code:'5'},{name:'서구',code:'6'},{name:'수성구',code:'7'},{name:'중구',code:'8'},{name:'군위군',code:'9'}],
+    광주: [{name:'전체',code:''},{name:'광산구',code:'1'},{name:'남구',code:'2'},{name:'동구',code:'3'},{name:'북구',code:'4'},{name:'서구',code:'5'}],
+    부산: [{name:'전체',code:''},{name:'강서구',code:'1'},{name:'금정구',code:'2'},{name:'남구',code:'3'},{name:'동구',code:'4'},{name:'동래구',code:'5'},{name:'부산진구',code:'6'},{name:'북구',code:'7'},{name:'사상구',code:'8'},{name:'사하구',code:'9'},{name:'서구',code:'10'},{name:'수영구',code:'11'},{name:'연제구',code:'12'},{name:'영도구',code:'13'},{name:'기장군',code:'14'},{name:'중구',code:'15'},{name:'해운대구',code:'16'}],
+    울산: [{name:'전체',code:''},{name:'남구',code:'1'},{name:'동구',code:'2'},{name:'북구',code:'3'},{name:'중구',code:'4'},{name:'울주군',code:'5'}],
+    세종: [{name:'전체',code:''}],
+    경기: [{name:'전체',code:''},{name:'가평군',code:'1'},{name:'고양시',code:'2'},{name:'과천시',code:'3'},{name:'광명시',code:'4'},{name:'광주시',code:'5'},{name:'구리시',code:'6'},{name:'군포시',code:'7'},{name:'김포시',code:'8'},{name:'남양주시',code:'9'},{name:'동두천시',code:'10'},{name:'부천시',code:'11'},{name:'성남시',code:'12'},{name:'수원시',code:'13'},{name:'시흥시',code:'14'},{name:'안산시',code:'15'},{name:'안성시',code:'16'},{name:'안양시',code:'17'},{name:'양주시',code:'18'},{name:'양평군',code:'19'},{name:'여주시',code:'20'},{name:'연천군',code:'21'},{name:'오산시',code:'22'},{name:'용인시',code:'23'},{name:'의왕시',code:'24'},{name:'의정부시',code:'25'},{name:'이천시',code:'26'},{name:'파주시',code:'27'},{name:'평택시',code:'28'},{name:'포천시',code:'29'},{name:'하남시',code:'30'},{name:'화성시',code:'31'}],
+    강원: [{name:'전체',code:''},{name:'강릉시',code:'1'},{name:'고성군',code:'2'},{name:'동해시',code:'3'},{name:'삼척시',code:'4'},{name:'속초시',code:'5'},{name:'양구군',code:'6'},{name:'양양군',code:'7'},{name:'영월군',code:'8'},{name:'원주시',code:'9'},{name:'인제군',code:'10'},{name:'정선군',code:'11'},{name:'철원군',code:'12'},{name:'춘천시',code:'13'},{name:'태백시',code:'14'},{name:'평창군',code:'15'},{name:'홍천군',code:'16'},{name:'화천군',code:'17'},{name:'횡성군',code:'18'}],
+    충북: [{name:'전체',code:''},{name:'괴산군',code:'1'},{name:'단양군',code:'2'},{name:'보은군',code:'3'},{name:'영동군',code:'4'},{name:'옥천군',code:'5'},{name:'음성군',code:'6'},{name:'제천시',code:'7'},{name:'증평군',code:'8'},{name:'진천군',code:'9'},{name:'청주시',code:'10'},{name:'충주시',code:'11'}],
+    충남: [{name:'전체',code:''},{name:'공주시',code:'1'},{name:'금산군',code:'2'},{name:'논산시',code:'3'},{name:'당진시',code:'4'},{name:'보령시',code:'5'},{name:'부여군',code:'6'},{name:'서산시',code:'7'},{name:'서천군',code:'8'},{name:'아산시',code:'9'},{name:'예산군',code:'10'},{name:'천안시',code:'11'},{name:'청양군',code:'12'},{name:'태안군',code:'13'},{name:'홍성군',code:'14'},{name:'계룡시',code:'15'}],
+    경북: [{name:'전체',code:''},{name:'경산시',code:'1'},{name:'경주시',code:'2'},{name:'고령군',code:'3'},{name:'구미시',code:'4'},{name:'군위군',code:'5'},{name:'김천시',code:'6'},{name:'문경시',code:'7'},{name:'봉화군',code:'8'},{name:'상주시',code:'9'},{name:'성주군',code:'10'},{name:'안동시',code:'11'},{name:'영덕군',code:'12'},{name:'영양군',code:'13'},{name:'영주시',code:'14'},{name:'영천시',code:'15'},{name:'예천군',code:'16'},{name:'울릉군',code:'17'},{name:'울진군',code:'18'},{name:'의성군',code:'19'},{name:'청도군',code:'20'},{name:'청송군',code:'21'},{name:'칠곡군',code:'22'},{name:'포항시',code:'23'}],
+    경남: [{name:'전체',code:''},{name:'거제시',code:'1'},{name:'거창군',code:'2'},{name:'고성군',code:'3'},{name:'김해시',code:'4'},{name:'남해군',code:'5'},{name:'밀양시',code:'6'},{name:'사천시',code:'7'},{name:'산청군',code:'8'},{name:'양산시',code:'9'},{name:'의령군',code:'10'},{name:'진주시',code:'11'},{name:'창녕군',code:'12'},{name:'창원시',code:'13'},{name:'통영시',code:'14'},{name:'하동군',code:'15'},{name:'함안군',code:'16'},{name:'함양군',code:'17'},{name:'합천군',code:'18'}],
+    전북: [{name:'전체',code:''},{name:'고창군',code:'1'},{name:'군산시',code:'2'},{name:'김제시',code:'3'},{name:'남원시',code:'4'},{name:'무주군',code:'5'},{name:'부안군',code:'6'},{name:'순창군',code:'7'},{name:'완주군',code:'8'},{name:'익산시',code:'9'},{name:'임실군',code:'10'},{name:'장수군',code:'11'},{name:'전주시',code:'12'},{name:'정읍시',code:'13'},{name:'진안군',code:'14'}],
+    전남: [{name:'전체',code:''},{name:'강진군',code:'1'},{name:'고흥군',code:'2'},{name:'곡성군',code:'3'},{name:'광양시',code:'4'},{name:'구례군',code:'5'},{name:'나주시',code:'6'},{name:'담양군',code:'7'},{name:'mokpo시',code:'8'},{name:'무안군',code:'9'},{name:'보성군',code:'10'},{name:'순천시',code:'11'},{name:'신안군',code:'12'},{name:'여수시',code:'13'},{name:'영광군',code:'14'},{name:'영암군',code:'15'},{name:'완도군',code:'16'},{name:'장성군',code:'17'},{name:'장흥군',code:'18'},{name:'진도군',code:'19'},{name:'함평군',code:'20'},{name:'해남군',code:'21'},{name:'화순군',code:'22'}],
+    제주: [{name:'전체',code:''},{name:'제주시',code:'1'},{name:'서귀포시',code:'2'}],
+  };
+
+  // 무드별 TourAPI 컨텐츠타입
+  const moodContentType = {
+    healing: ['12','14','28'],   // 관광지, 문화시설, 레포츠
+    active:  ['28','12'],        // 레포츠, 관광지
+    sensibility: ['14','12','38'], // 문화시설, 관광지, 쇼핑
+    social:  ['39','12'],        // 음식점, 관광지
+    food:    ['39'],             // 음식점
+    minimal: ['12','14'],        // 관광지, 문화시설
+  };
+  const categoryContentType = {
+    '관광지':'12', '맛집':'39', '카페':'39', '자연':'12', '액티비티':'28', '쇼핑':'38'
+  };
+
+  const state = {
+    sido:null, sidoCode:null, sigungu:null, sigunguCode:null, sigunguList:[], peopleCount:1, lazy:false, twoType:null, hotelAddr:'',
+    dateStart:null, dateEnd:null, people:null, range:null,
+    method:null, mood:null, tags:[], move:3, categories:[],
+    transport:null, courseItems:[], addMood:null
+  };
+
+  const sliderTxts = ['','🛋️ 거의 이동 없이','🚶 살짝 걷는 정도','🗺️ 보통 (반나절 이동)','🚌 꽤 많이 돌아다님','🏃 하루 종일 활동적으로'];
+
+
+  // ===== 즐겨찾기 =====
+  function getFavorites() {
+    try { return JSON.parse(localStorage.getItem('moodway_favorites')||'[]'); } catch { return []; }
+  }
+  function saveFavorites(favs) {
+    localStorage.setItem('moodway_favorites', JSON.stringify(favs));
+  }
+  function isFavorite(title) {
+    return getFavorites().some(f=>f.title===title);
+  }
+  function toggleFavorite(title, addr, img, lat, lng) {
+    let favs = getFavorites();
+    const idx = favs.findIndex(f=>f.title===title);
+    if(idx>=0) {
+      favs.splice(idx,1);
+      toast('즐겨찾기에서 제거했어요 🤍');
+    } else {
+      favs.push({title,addr,img,lat,lng,addedAt:new Date().toLocaleDateString()});
+      toast('즐겨찾기에 추가했어요 ❤️');
+    }
+    saveFavorites(favs);
+    renderCourse();
+  }
+
+  // ===== 코스 보관함 =====
+  function getCourseVault() {
+    try { return JSON.parse(localStorage.getItem('moodway_vault')||'[]'); } catch { return []; }
+  }
+  function copyCourseText() {
+    const title = document.getElementById('courseTitle').textContent;
+    const subtitle = document.getElementById('courseSubtitle').textContent;
+    const active = state.courseItems.filter(p=>!p.removed);
+    let text = "🗺️ " + title + "\n" + subtitle + "\n\n";
+    text += "📍 여행지: " + (state.sido||"") + " " + (state.sigungu||"") + "\n";
+    if(state.dateStart) {
+      const fmt = d => d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+      text += "📅 날짜: " + fmt(state.dateStart);
+      if(state.dateEnd && state.dateStart.getTime()!==state.dateEnd.getTime()) text += " ~ " + fmt(state.dateEnd);
+      text += "\n";
+    }
+    text += "👥 동행: " + (state.people||"") + " " + (state.peopleCount||1) + "명\n\n";
+    text += "✦ 코스\n";
+    active.forEach(function(p,i) {
+      text += "\n" + (i+1) + ". " + p.title;
+      if(p.start_time) text += " (" + p.start_time + (p.duration ? " · " + p.duration : "") + ")";
+      text += "\n   📍 " + (p.addr||"주소 정보 없음");
+      if(p.reason) text += "\n   💬 " + p.reason;
+      if(p.tip) text += "\n   💡 " + p.tip;
+      text += "\n";
+    });
+    text += "\n\n✨ MoodWay로 만든 코스";
+    navigator.clipboard.writeText(text).then(function() {
+      toast('코스가 클립보드에 복사됐어요! 📋');
+    }).catch(function() {
+      toast('복사 실패 😢 직접 선택해서 복사해주세요');
+    });
+  }
+
+  function saveCourse() {
+    const active = state.courseItems.filter(p=>!p.removed);
+    if(active.length===0) { toast('저장할 코스가 없어요!'); return; }
+    const title = document.getElementById('courseTitle').textContent;
+    const vault = getCourseVault();
+    vault.unshift({
+      id: Date.now(),
+      title,
+      region: `${state.sido} ${state.sigungu}`,
+      date: new Date().toLocaleDateString(),
+      places: active.map(p=>p.title),
+      items: state.courseItems
+    });
+    localStorage.setItem('moodway_vault', JSON.stringify(vault));
+    toast('코스가 보관함에 저장됐어요 💾');
+  }
+  function openVaultModal() {
+    const vault = getCourseVault();
+    const list = document.getElementById('vaultList');
+    if(vault.length===0) {
+      list.innerHTML = '<div class="modal-empty" style="padding:40px;text-align:center;color:#555">저장된 코스가 없어요 😢</div>';
+    } else {
+      list.innerHTML = '';
+      vault.forEach(c=>{
+        const div = document.createElement('div');
+        div.className = 'vault-item';
+        div.innerHTML = `
+          <div class="vault-item-title">${c.title}</div>
+          <div class="vault-item-sub">📍 ${c.region} · 📅 ${c.date}</div>
+          <div class="vault-item-sub" style="margin-top:4px">${c.places.slice(0,3).join(' → ')}${c.places.length>3?'...':''}</div>
+          <div class="vault-item-actions">
+            <button class="vault-load-btn" onclick="loadCourse(${c.id})">불러오기</button>
+            <button class="vault-del-btn" onclick="deleteCourse(${c.id})">삭제</button>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+    document.getElementById('vaultModal').classList.add('show');
+  }
+  function loadCourse(id) {
+    const vault = getCourseVault();
+    const course = vault.find(c=>c.id===id);
+    if(!course) return;
+    state.courseItems = course.items;
+    document.getElementById('courseTitle').textContent = course.title;
+    renderCourse();
+    document.getElementById('vaultModal').classList.remove('show');
+    document.getElementById('loadingWrap').style.display='none';
+    document.getElementById('resultWrap').style.display='block';
+    document.getElementById('manualPickWrap').style.display='none';
+    toast('코스를 불러왔어요! 😊');
+  }
+  function deleteCourse(id) {
+    let vault = getCourseVault();
+    vault = vault.filter(c=>c.id!==id);
+    localStorage.setItem('moodway_vault', JSON.stringify(vault));
+    openVaultModal();
+    toast('코스를 삭제했어요');
+  }
+  function closeVaultModal(e) {
+    if(e.target.id==='vaultModal') document.getElementById('vaultModal').classList.remove('show');
+  }
+
+  // ===== 직접 담기 =====
+  let manualSelectedPlaces = [];
+  let manualCurrentCategory = '관광지';
+  let manualCurrentCt = '12';
+
+  async function searchManualPlace() {
+    const keyword = document.getElementById('manualSearchInput').value.trim();
+    if(!keyword) { toast('검색어를 입력해주세요!'); return; }
+    const list = document.getElementById('manualPlaceList');
+    list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">검색 중...</div>';
+    try {
+      const res = await fetch(`${SERVER_URL}/api/search?keyword=${encodeURIComponent(keyword)}`);
+      const data = await res.json();
+      if(data.documents && data.documents.length > 0) {
+        const places = data.documents.map(p=>({
+          title: p.place_name,
+          addr1: p.road_address_name||p.address_name,
+          firstimage: '',
+          mapx: p.x,
+          mapy: p.y,
+          contentid: '',
+          contenttypeid: '12'
+        }));
+        renderManualPlaceList(places);
+      } else {
+        list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">검색 결과가 없어요 😢</div>';
+      }
+    } catch(e) {
+      list.innerHTML = '<div style="text-align:center;color:#f87171;padding:30px">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  async function switchManualTab(el, category, ct) {
+    document.querySelectorAll('.manual-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    manualCurrentCategory = category;
+    manualCurrentCt = ct;
+    const list = document.getElementById('manualPlaceList');
+    list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">불러오는 중...</div>';
+
+    try {
+      let places = [];
+      if(ct === 'fav') {
+        places = getFavorites().map(f=>({title:f.title, addr1:f.addr, firstimage:f.img, mapx:f.lng, mapy:f.lat}));
+      } else {
+        const params = new URLSearchParams({contentTypeId:ct, areaCode:state.sidoCode||'', sigunguCode:state.sigunguCode||'', numOfRows:20});
+        const days = state.dateEnd && state.dateStart ? 
+        Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1 : 1;
+      params.set('numOfRows', String(days * 10));
+      const res = await fetch(`${SERVER_URL}/api/tour?${params}`);
+        const data = await res.json();
+        places = data.items || [];
+      }
+      renderManualPlaceList(places);
+    } catch(e) {
+      list.innerHTML = '<div style="text-align:center;color:#f87171;padding:30px">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  function renderManualPlaceList(places) {
+    const list = document.getElementById('manualPlaceList');
+    list.innerHTML = '';
+    if(places.length===0) {
+      list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">장소가 없어요 😢</div>';
+      return;
+    }
+    places.forEach(p=>{
+      const isSelected = manualSelectedPlaces.some(s=>s.title===p.title);
+      const div = document.createElement('div');
+      div.className = 'manual-place-item' + (isSelected?' selected':'');
+      div.innerHTML = `
+        ${p.firstimage
+          ? `<img src="${p.firstimage}" class="manual-place-img" onerror="this.textContent='🗺️';this.style.fontSize='1.2rem'">`
+          : `<div class="manual-place-img">🗺️</div>`}
+        <div class="manual-place-info">
+          <div class="manual-place-name">${p.title}</div>
+          <div class="manual-place-addr">${p.addr1||''}</div>
+          <div style="font-size:0.7rem;color:#a78bfa;margin-top:2px">${getTypeName(p.contenttypeid||ct)}</div>
+        </div>
+        ${isSelected ? '<span class="manual-place-check">✓</span>' : ''}`;
+      div.onclick = () => toggleManualPlace(p);
+      list.appendChild(div);
+    });
+  }
+
+  function toggleManualPlace(place) {
+    const idx = manualSelectedPlaces.findIndex(p=>p.title===place.title);
+    if(idx>=0) {
+      manualSelectedPlaces.splice(idx,1);
+    } else {
+      manualSelectedPlaces.push(place);
+    }
+    renderManualSelected();
+    // 목록 업데이트
+    document.querySelectorAll('.manual-place-item').forEach(item=>{
+      const name = item.querySelector('.manual-place-name')?.textContent;
+      const isSelected = manualSelectedPlaces.some(p=>p.title===name);
+      item.classList.toggle('selected', isSelected);
+      const check = item.querySelector('.manual-place-check');
+      if(isSelected && !check) {
+        const span = document.createElement('span');
+        span.className = 'manual-place-check';
+        span.textContent = '✓';
+        item.appendChild(span);
+      } else if(!isSelected && check) {
+        check.remove();
+      }
+    });
+  }
+
+  function renderManualSelected() {
+    const list = document.getElementById('manualSelectedList');
+    if(manualSelectedPlaces.length===0) {
+      list.innerHTML = '<div style="text-align:center;color:#555;padding:20px;font-size:0.85rem">장소를 선택하면 여기에 추가돼요</div>';
+      return;
+    }
+    list.innerHTML = '';
+    manualSelectedPlaces.forEach((p,i)=>{
+      const div = document.createElement('div');
+      div.className = 'manual-selected-item';
+      div.innerHTML = `
+        <div class="manual-selected-num">${i+1}</div>
+        <div class="manual-selected-name">${p.title}</div>
+        <input type="time" class="manual-time-input" value="" placeholder="시간" title="방문 시간 (선택)">
+        <button class="manual-remove-btn" onclick="removeManualPlace(${i})">✕</button>`;
+      list.appendChild(div);
+    });
+  }
+
+  function removeManualPlace(idx) {
+    manualSelectedPlaces.splice(idx,1);
+    renderManualSelected();
+  }
+
+  function finishManualCourse() {
+    if(manualSelectedPlaces.length===0) { toast('장소를 선택해주세요!'); return; }
+    const timeInputs = document.querySelectorAll('.manual-time-input');
+    state.courseItems = manualSelectedPlaces.map((p,i)=>({
+      order: i+1,
+      title: p.title,
+      reason: p.addr1||'직접 선택한 장소예요',
+      tip: '즐거운 여행 되세요!',
+      addr: p.addr1||'',
+      img: (p.firstimage||'').replace('http://','https://'),
+      mapx: p.mapx||'',
+      mapy: p.mapy||'',
+      start_time: timeInputs[i]?.value||'',
+      duration: '',
+      contentid: p.contentid||'',
+      contenttypeid: p.contenttypeid||'12',
+      removed: false
+    }));
+    document.getElementById('courseTitle').textContent = `${state.sido} 직접 담기 코스`;
+    document.getElementById('courseSubtitle').textContent = '내가 직접 선택한 나만의 코스예요!';
+    renderCourse();
+    renderInlineMap();
+    fetchWeather();
+    document.getElementById('manualPickWrap').style.display='none';
+    document.getElementById('resultWrap').style.display='block';
+    toast('코스가 완성됐어요! 🎉');
+  }
+
+
+
+  // ===== 장소 상세 보기 =====
+  const typeNames = {'12':'관광지','14':'문화시설','15':'축제/행사','25':'여행코스','28':'레포츠','32':'숙박','38':'쇼핑','39':'음식점'};
+  function getTypeName(ct) {
+    const map = {'12':'🏛️ 관광지','14':'🎭 문화시설','15':'🎪 축제/행사','25':'🗺️ 여행코스','28':'🎯 레포츠','32':'🏨 숙박','38':'🛍️ 쇼핑','39':'🍽️ 음식점'};
+    return map[String(ct)] || '📍 관광지';
+  }
+
+  async function openDetailModal(contentId, contentTypeId) {
+    const modal = document.getElementById('detailModal');
+    const box = document.getElementById('detailBox');
+    box.innerHTML = '<div style="text-align:center;padding:40px;color:#555">불러오는 중... 🔍</div>';
+    modal.classList.add('show');
+    try {
+      const res = await fetch(`${SERVER_URL}/api/detail?contentId=${contentId}`);
+      const data = await res.json();
+      const item = data?.response?.body?.items?.item?.[0];
+      if(!item) { box.innerHTML = '<div style="text-align:center;padding:40px;color:#f87171">정보를 불러올 수 없어요 😢</div>'; return; }
+      const typeName = typeNames[item.contenttypeid] || '관광지';
+      box.innerHTML = `
+        ${item.firstimage ? `<img src="${item.firstimage}" class="detail-img" onerror="this.style.display='none'">` : ''}
+        <div class="detail-content">
+          <div class="detail-header">
+            <div>
+              <div class="detail-title" style="cursor:pointer" onclick="item.homepage?window.open(item.homepage,'_blank'):toast('홈페이지 정보가 없어요')">${item.title} ${item.homepage?'🔗':''}</div>
+              <div class="detail-type">${typeName}</div>
+            </div>
+            <button onclick="document.getElementById('detailModal').classList.remove('show')" style="background:none;border:none;color:#666;font-size:1.3rem;cursor:pointer">✕</button>
+          </div>
+          <div class="detail-info">
+            ${item.addr1 ? `<div class="detail-info-row"><span class="detail-info-label">📍 주소</span><span class="detail-info-value">${item.addr1}</span></div>` : ''}
+            ${item.tel ? `<div class="detail-info-row"><span class="detail-info-label">📞 전화</span><span class="detail-info-value">${item.tel}</span></div>` : ''}
+            ${item.homepage ? `<div class="detail-info-row"><span class="detail-info-label">🌐 홈페이지</span><span class="detail-info-value"><a href="${item.homepage}" target="_blank" style="color:#a78bfa">바로가기</a></span></div>` : ''}
+          </div>
+          ${item.overview ? `<div class="detail-overview">${item.overview.replace(/<[^>]*>/g,'').slice(0,200)}...</div>` : ''}
+          <button class="detail-kakao-btn" onclick="openKakaoPlace('${item.title}',${item.mapy||0},${item.mapx||0})">🗺️ 카카오맵에서 보기</button>
+        </div>`;
+    } catch(e) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:#f87171">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  function closeDetailModal(e) {
+    if(e.target.id==='detailModal') document.getElementById('detailModal').classList.remove('show');
+  }
+
+
+  // ===== 날씨 정보 =====
+  const WEATHER_KEY = '7599dad4da1c0be4524677c0b9043a8a';
+  const sidoLatLng = {
+    '서울':'37.5665,126.9780','경기':'37.4138,127.5183','인천':'37.4563,126.7052',
+    '강원':'37.8228,128.1555','충북':'36.6358,127.4914','충남':'36.5184,126.8000',
+    '세종':'36.4800,127.2890','대전':'36.3504,127.3845','전북':'35.8242,127.1480',
+    '전남':'34.8679,126.9910','광주':'35.1595,126.8526','경북':'36.4919,128.8889',
+    '경남':'35.4606,128.2132','대구':'35.8714,128.6014','부산':'35.1796,129.0756',
+    '울산':'35.5384,129.3114','제주':'33.4996,126.5312'
+  };
+  const weatherIcons = {
+    '01d':'☀️','01n':'🌙','02d':'⛅','02n':'⛅','03d':'☁️','03n':'☁️',
+    '04d':'☁️','04n':'☁️','09d':'🌧️','09n':'🌧️','10d':'🌦️','10n':'🌦️',
+    '11d':'⛈️','11n':'⛈️','13d':'❄️','13n':'❄️','50d':'🌫️','50n':'🌫️'
+  };
+
+  async function fetchWeather() {
+    const coords = sidoLatLng[state.sido];
+    if(!coords) return;
+    const [lat, lng] = coords.split(',');
+    try {
+      const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${WEATHER_KEY}&units=metric&lang=kr`);
+      const data = await res.json();
+      if(data.cod !== 200) return;
+      document.getElementById('weatherWrap').style.display = 'block';
+      document.getElementById('weatherIcon').textContent = weatherIcons[data.weather[0].icon] || '⛅';
+      document.getElementById('weatherTemp').textContent = `${Math.round(data.main.temp)}°C (체감 ${Math.round(data.main.feels_like)}°C)`;
+      document.getElementById('weatherDesc').textContent = data.weather[0].description;
+      document.getElementById('weatherExtra').textContent = `💧 습도 ${data.main.humidity}% · 💨 바람 ${data.wind.speed}m/s`;
+    } catch(e) { console.log('날씨 오류', e); }
+  }
+
+
+  // ===== 공유 기능 =====
+  function shareURL() {
+    const title = document.getElementById('courseTitle').textContent;
+    const places = state.courseItems.filter(p=>!p.removed).map(p=>p.title).join(',');
+    const url = `${window.location.href}?title=${encodeURIComponent(title)}&places=${encodeURIComponent(places)}`;
+    navigator.clipboard.writeText(url).then(() => {
+      toast('링크가 복사됐어요! 🔗');
+    }).catch(() => {
+      toast('복사 실패 😢');
+    });
+  }
+
+  function shareKakao() {
+    const title = document.getElementById('courseTitle').textContent;
+    const active = state.courseItems.filter(p=>!p.removed);
+    const text = title + '\n' + active.map((p,i)=>`${i+1}. ${p.title}\n   📍 ${p.addr||''}${p.start_time?' ('+p.start_time+')':''}`).join('\n') + '\n\n✨ MoodWay로 만든 코스';
+    navigator.clipboard.writeText(text).then(() => {
+      toast('복사됐어요! 카카오톡에 붙여넣기 해주세요 💬');
+    });
+  }
+
+
+  // ===== 장소 전체보기 페이지 =====
+  function openAddPlacePage() {
+    document.getElementById('addPlacePage').style.display = 'block';
+    switchFullTab(document.querySelector('#addPlacePage .manual-tab'), '관광지', '12');
+  }
+
+  function closeAddPlacePage() {
+    document.getElementById('addPlacePage').style.display = 'none';
+  }
+
+  async function switchFullTab(el, category, ct) {
+    document.querySelectorAll('#addPlacePage .manual-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    const list = document.getElementById('fullPlaceList');
+    list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">불러오는 중...</div>';
+    try {
+      let places = [];
+      if(ct === 'fav') {
+        places = getFavorites().map(f=>({title:f.title, addr1:f.addr, firstimage:f.img, mapx:f.lng, mapy:f.lat, contentid:'', contenttypeid:'12'}));
+      } else {
+        const params = new URLSearchParams({contentTypeId:ct, areaCode:state.sidoCode||'', sigunguCode:state.sigunguCode||'', numOfRows:30});
+        const res = await fetch(`${SERVER_URL}/api/tour?${params}`);
+        const data = await res.json();
+        places = data.items || [];
+      }
+      renderFullPlaceList(places);
+    } catch(e) {
+      list.innerHTML = '<div style="text-align:center;color:#f87171;padding:30px">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  async function fullSearchPlace() {
+    const keyword = document.getElementById('fullSearchInput').value.trim();
+    if(!keyword) return;
+    const list = document.getElementById('fullPlaceList');
+    list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">검색 중...</div>';
+    try {
+      const res = await fetch(`${SERVER_URL}/api/search?keyword=${encodeURIComponent(keyword)}`);
+      const data = await res.json();
+      if(data.documents && data.documents.length > 0) {
+        const places = data.documents.map(p=>({
+          title: p.place_name,
+          addr1: p.road_address_name||p.address_name,
+          firstimage: '',
+          mapx: p.x,
+          mapy: p.y,
+          contentid: '',
+          contenttypeid: '12'
+        }));
+        renderFullPlaceList(places);
+      } else {
+        list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">검색 결과가 없어요 😢</div>';
+      }
+    } catch(e) {
+      list.innerHTML = '<div style="text-align:center;color:#f87171;padding:30px">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  function renderFullPlaceList(places) {
+    const list = document.getElementById('fullPlaceList');
+    if(places.length===0) {
+      list.innerHTML = '<div style="text-align:center;color:#555;padding:30px">장소가 없어요 😢</div>';
+      return;
+    }
+    list.innerHTML = '';
+    places.forEach(p => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background:#14142a;border:1.5px solid #2a2a40;border-radius:14px;overflow:hidden;transition:all 0.2s';
+      div.innerHTML = `
+        ${p.firstimage ? `<img src="${p.firstimage}" style="width:100%;height:160px;object-fit:cover" onerror="this.style.display='none'">` : ''}
+        <div style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div style="font-size:0.95rem;font-weight:bold;color:#e0d4ff">${p.title}</div>
+            <div style="display:flex;gap:6px">
+              ${p.contentid ? `<button onclick="openDetailModal('${p.contentid}','${p.contenttypeid||12}')" style="padding:5px 10px;background:#1a1a2e;border:1.5px solid #2a2a40;border-radius:8px;color:#a78bfa;font-size:0.75rem;cursor:pointer;font-family:'Gowun Dodum',sans-serif">📋 더보기</button>` : ''} : ''}
+              <button onclick="addPlace('${p.title.replace(/'/g,"\'")}','${(p.addr1||'').replace(/'/g,"\'")}','${p.mapx||''}','${p.mapy||''}')" style="padding:5px 10px;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:8px;color:#fff;font-size:0.75rem;cursor:pointer;font-family:'Gowun Dodum',sans-serif">+ 추가</button>
+            </div>
+          </div>
+          <div style="font-size:0.78rem;color:#666">${p.addr1||''}</div>
+          <div style="font-size:0.72rem;color:#a78bfa;margin-top:4px">${getTypeName(p.contenttypeid||'12')}</div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+
+
+  // ===== 인라인 카카오맵 =====
+  let inlineMapObj = null;
+
+  function renderInlineMap() {
+    if(!window.kakaoLoaded) { setTimeout(renderInlineMap, 500); return; }
+    const active = state.courseItems.filter(p=>!p.removed && p.mapx && p.mapy);
+    if(active.length === 0) return;
+    try {
+      const container = document.getElementById('inlineMap');
+      const center = new kakao.maps.LatLng(parseFloat(active[0].mapy), parseFloat(active[0].mapx));
+      if(!inlineMapObj) {
+        inlineMapObj = new kakao.maps.Map(container, { center, level: 7 });
+      } else {
+        inlineMapObj.setCenter(center);
+      }
+      // 마커 추가
+      active.forEach((p, i) => {
+        const pos = new kakao.maps.LatLng(parseFloat(p.mapy), parseFloat(p.mapx));
+        const marker = new kakao.maps.Marker({ map: inlineMapObj, position: pos });
+        const infowindow = new kakao.maps.InfoWindow({
+          content: `<div style="padding:4px 8px;font-size:0.78rem;white-space:nowrap;color:#333;background:#fff;border-radius:4px">${i+1}. ${p.title}</div>`
+        });
+        infowindow.open(inlineMapObj, marker);
+      });
+      // 경로 선 그리기
+      if(active.length > 1) {
+        const linePath = active.map(p => new kakao.maps.LatLng(parseFloat(p.mapy), parseFloat(p.mapx)));
+        new kakao.maps.Polyline({
+          map: inlineMapObj,
+          path: linePath,
+          strokeWeight: 3,
+          strokeColor: '#a78bfa',
+          strokeOpacity: 0.8,
+          strokeStyle: 'solid'
+        });
+      }
+      // 지도 범위 조정
+      const bounds = new kakao.maps.LatLngBounds();
+      active.forEach(p => bounds.extend(new kakao.maps.LatLng(parseFloat(p.mapy), parseFloat(p.mapx))));
+      inlineMapObj.setBounds(bounds);
+    } catch(e) {
+      console.log('지도 오류', e);
+    }
+  }
+
+  // ===== 달력 =====
+  let calYear, calMonth;
+  const today = new Date(); today.setHours(0,0,0,0);
+  function initCalendar() { calYear=today.getFullYear(); calMonth=today.getMonth(); renderCalendar(); }
+  function changeMonth(dir) {
+    calMonth+=dir;
+    if(calMonth>11){calMonth=0;calYear++;}
+    if(calMonth<0){calMonth=11;calYear--;}
+    renderCalendar();
+  }
+  function renderCalendar() {
+    const months=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+    document.getElementById('calTitle').textContent=calYear+'년 '+months[calMonth];
+    const grid=document.getElementById('calGrid'); grid.innerHTML='';
+    const firstDay=new Date(calYear,calMonth,1).getDay();
+    const lastDate=new Date(calYear,calMonth+1,0).getDate();
+    for(let i=0;i<firstDay;i++){const c=document.createElement('div');c.className='cal-cell empty';grid.appendChild(c);}
+    for(let d=1;d<=lastDate;d++){
+      const cell=document.createElement('div');
+      const date=new Date(calYear,calMonth,d); date.setHours(0,0,0,0);
+      const dow=date.getDay();
+      let cls='cal-cell';
+      if(dow===0)cls+=' sun'; if(dow===6)cls+=' sat';
+      if(date<today)cls+=' past';
+      else if(date.getTime()===today.getTime())cls+=' today';
+      if(state.dateStart&&date.getTime()===new Date(state.dateStart).getTime())cls+=' selected-start';
+      if(state.dateEnd&&date.getTime()===new Date(state.dateEnd).getTime())cls+=' selected-end';
+      if(state.dateStart&&state.dateEnd){const s=new Date(state.dateStart),e=new Date(state.dateEnd);if(date>s&&date<e)cls+=' in-range';}
+      cell.className=cls; cell.textContent=d;
+      if(!cls.includes('past'))cell.onclick=()=>pickDate(date);
+      grid.appendChild(cell);
+    }
+  }
+  function pickDate(date) {
+    if(!state.dateStart||(state.dateStart&&state.dateEnd)){state.dateStart=date;state.dateEnd=null;}
+    else{
+      if(date<new Date(state.dateStart)){state.dateEnd=new Date(state.dateStart);state.dateStart=date;}
+      else if(date.getTime()===new Date(state.dateStart).getTime()){state.dateStart=date;state.dateEnd=date;}
+      else{state.dateEnd=date;}
+    }
+    renderCalendar(); updateDateResult(); updateSummary1(); checkReady1();
+  }
+  function updateDateResult() {
+    const el=document.getElementById('dateResult');
+    if(!state.dateStart){el.textContent='날짜를 선택해주세요';return;}
+    const fmt=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+    if(!state.dateEnd||state.dateStart.getTime()===state.dateEnd.getTime()){el.textContent=fmt(state.dateStart)+' (당일치기)';}
+    else{const diff=Math.round((state.dateEnd-state.dateStart)/(1000*60*60*24));el.textContent=`${fmt(state.dateStart)} ~ ${fmt(state.dateEnd)} (${diff}박${diff+1}일)`;}
+  }
+
+  // ===== 1페이지 =====
+  function toggleDropdown(type) {
+    const list=document.getElementById(type+'List'),btn=document.getElementById(type+'Btn');
+    const isOpen=list.classList.contains('open');
+    document.querySelectorAll('.dropdown-list').forEach(l=>l.classList.remove('open'));
+    document.querySelectorAll('.dropdown-btn').forEach(b=>b.classList.remove('open'));
+    if(!isOpen){list.classList.add('open');btn.classList.add('open');}
+  }
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.dropdown-wrap')){
+      document.querySelectorAll('.dropdown-list').forEach(l=>l.classList.remove('open'));
+      document.querySelectorAll('.dropdown-btn').forEach(b=>b.classList.remove('open'));
+    }
+  });
+  function selectSido(sido,code) {
+    state.sido=sido; state.sidoCode=code; state.sigungu=null; state.sigunguCode=null; state.sigunguList=[];
+    document.getElementById('sidoLabel').textContent=sido;
+    document.getElementById('sidoBtn').classList.add('selected');
+    document.getElementById('sidoList').classList.remove('open');
+    document.getElementById('sidoBtn').classList.remove('open');
+    const btn=document.getElementById('sigunguBtn');
+    btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
+    document.getElementById('sigunguLabel').textContent='구/군을 선택해주세요';
+    btn.classList.remove('selected');
+    const list=document.getElementById('sigunguList'); list.innerHTML='';
+    (sigunguData[sido]||[]).forEach(item=>{
+      const div=document.createElement('div');
+      div.className='dropdown-item'+(item.name==='전체'?' all':'');
+      div.textContent=item.name==='전체'?'전체 (모든 지역)':item.name;
+      div.onclick=()=>selectSigungu(item.name,item.code);
+      list.appendChild(div);
+    });
+    updateSummary1(); checkReady1();
+    toast(sido+' 선택! 구/군을 골라주세요 🏙️');
+  }
+  function selectSigungu(sigungu,code) {
+    if(sigungu==='전체') {
+      // 전체 선택 시 다른 것 모두 해제
+      state.sigunguList=[{name:'전체',code:''}];
+      state.sigungu='전체'; state.sigunguCode='';
+      document.querySelectorAll('#sigunguList .dropdown-item').forEach(i=>i.classList.remove('active-item'));
+      document.querySelector('#sigunguList .dropdown-item.all')?.classList.add('active-item');
+      document.getElementById('sigunguLabel').textContent='전체 (모든 지역)';
+    } else {
+      // 개별 선택 시 전체 해제
+      state.sigunguList = state.sigunguList||[];
+      // 전체 있으면 제거
+      state.sigunguList = state.sigunguList.filter(s=>s.name!=='전체');
+      document.querySelector('#sigunguList .dropdown-item.all')?.classList.remove('active-item');
+      // 토글
+      const exists = state.sigunguList.findIndex(s=>s.name===sigungu);
+      if(exists>=0) {
+        state.sigunguList.splice(exists,1);
+        document.querySelectorAll('#sigunguList .dropdown-item').forEach(i=>{
+          if(i.textContent===sigungu) i.classList.remove('active-item');
+        });
+      } else {
+        state.sigunguList.push({name:sigungu,code});
+        document.querySelectorAll('#sigunguList .dropdown-item').forEach(i=>{
+          if(i.textContent===sigungu) i.classList.add('active-item');
+        });
+      }
+      if(state.sigunguList.length===0) {
+        state.sigungu=null; state.sigunguCode=null;
+        document.getElementById('sigunguLabel').textContent='구/군을 선택해주세요';
+        document.getElementById('sigunguBtn').classList.remove('selected');
+      } else {
+        state.sigungu = state.sigunguList.map(s=>s.name).join(', ');
+        state.sigunguCode = state.sigunguList[0].code;
+        document.getElementById('sigunguLabel').textContent = state.sigungu;
+        document.getElementById('sigunguBtn').classList.add('selected');
+      }
+    }
+    updateSummary1(); checkReady1();
+    toast(sigungu==='전체'?'전체 지역 선택! ✨':sigungu+' 선택! ✨');
+  }
+  function changeCount(dir) {
+    const el = document.getElementById('peopleCount');
+    const label = document.getElementById('peopleCountLabel');
+    let count = parseInt(el.textContent) + dir;
+    if(count < 1) count = 1;
+    if(count > 20) count = 20;
+    el.textContent = count;
+    label.innerHTML = `<b>${count}명</b>`;
+    state.peopleCount = count;
+    updateSummary1();
+  }
+
+  function pickPeople(el,people) {
+    document.querySelectorAll('.people-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected'); state.people=people; state.twoType=null;
+    const countWrap = document.getElementById('peopleCountWrap');
+    const twoWrap = document.getElementById('twoTypeWrap');
+    document.querySelectorAll('#twoTypeWrap .people-btn').forEach(b=>b.classList.remove('selected'));
+
+    if(people==='2명') {
+      twoWrap.style.display='block';
+      countWrap.style.display='none';
+      state.peopleCount=2;
+    } else if(people==='친구들'||people==='가족') {
+      twoWrap.style.display='none';
+      countWrap.style.display='flex';
+      state.peopleCount=3;
+      document.getElementById('peopleCount').textContent=3;
+      document.getElementById('peopleCountLabel').innerHTML='<b>3명</b>';
+      const familyWrap = document.getElementById('familyTypeWrap');
+      if(familyWrap) familyWrap.style.display = people==='가족' ? 'block' : 'none';
+    } else {
+      twoWrap.style.display='none';
+      countWrap.style.display='none';
+      state.peopleCount=1;
+    }
+    updateSummary1(); checkReady1();
+    toast(people+' 여행이군요! 😊');
+  }
+
+  function toggleFamilyType(type) {
+    if(type==='kids') {
+      state.hasKids = !state.hasKids;
+      document.getElementById('familyKids').classList.toggle('selected', state.hasKids);
+    } else {
+      state.hasElder = !state.hasElder;
+      document.getElementById('familyElder').classList.toggle('selected', state.hasElder);
+    }
+    updateSummary1();
+  }
+
+  function pickTwoType(type) {
+    state.twoType = type;
+    document.getElementById('coupleBtn').classList.toggle('selected', type==='커플');
+    document.getElementById('friendBtn').classList.toggle('selected', type==='친구');
+    updateSummary1(); checkReady1();
+    toast(type==='커플'?'커플 여행이군요! 💑':'친구랑 둘이 여행! 🤝');
+  }
+  function openHotelModal() {
+    document.getElementById('hotelModal').classList.add('show');
+    setTimeout(()=>document.getElementById('modalSearchInput').focus(), 100);
+  }
+
+  function closeHotelModal(e) {
+    if(e.target.id==='hotelModal') document.getElementById('hotelModal').classList.remove('show');
+  }
+
+  async function searchHotelModal() {
+    const keyword = document.getElementById('modalSearchInput').value.trim();
+    if(!keyword) return;
+    const results = document.getElementById('modalResults');
+    results.innerHTML = '<div class="modal-empty">검색 중... 🔍</div>';
+    try {
+      const sidoCoords = {
+        '1':'37.5665,126.9780','2':'37.4563,126.7052','3':'36.3504,127.3845',
+        '4':'35.8714,128.6014','5':'35.1595,126.8526','6':'35.1796,129.0756',
+        '7':'35.5384,129.3114','8':'36.4800,127.2890','31':'37.4138,127.5183',
+        '32':'37.8228,128.1555','33':'36.6358,127.4914','34':'36.5184,126.8000',
+        '35':'36.4919,128.8889','36':'35.4606,128.2132','37':'35.8242,127.1480',
+        '38':'34.8679,126.9910','39':'33.4996,126.5312'
+      };
+      const coords = sidoCoords[state.sidoCode||'1'] || '37.5665,126.9780';
+      const [lat, lng] = coords.split(',');
+      const res = await fetch(`${SERVER_URL}/api/search?keyword=${encodeURIComponent(keyword)}&lat=${lat}&lng=${lng}&category=AD5`);
+      const data = await res.json();
+      if(data.documents && data.documents.length > 0) {
+        results.innerHTML = '';
+        data.documents.forEach(place => {
+          const div = document.createElement('div');
+          div.className = 'modal-result-item';
+          div.innerHTML = `
+            <div class="modal-result-name">${place.place_name}</div>
+            <div class="modal-result-addr">${place.road_address_name||place.address_name}</div>
+            <div class="modal-result-category">${place.category_name||''}</div>`;
+          div.onclick = () => selectHotel({
+            place_name: place.place_name,
+            road_address_name: place.road_address_name,
+            address_name: place.address_name,
+            x: place.x,
+            y: place.y
+          });
+          results.appendChild(div);
+        });
+      } else {
+        results.innerHTML = '<div class="modal-empty">검색 결과가 없어요 😢</div>';
+      }
+    } catch(e) {
+      results.innerHTML = '<div class="modal-empty">검색 오류가 발생했어요 😢</div>';
+    }
+  }
+
+  function selectHotel(place) {
+    state.hotelAddr = place.place_name;
+    state.hotelLat = place.y;
+    state.hotelLng = place.x;
+    document.getElementById('hotelModal').classList.remove('show');
+    document.getElementById('hotelBtnText').textContent = place.place_name;
+    const confirm = document.getElementById('hotelAddrConfirm');
+    confirm.style.display = 'flex';
+    document.getElementById('hotelAddrText').textContent = '📍 ' + place.place_name + ' · ' + (place.road_address_name||place.address_name);
+    updateSummary1(); checkReady1();
+    toast(place.place_name + ' 선택 완료! ✅');
+  }
+
+  function clearHotelAddr() {
+    state.hotelAddr=''; state.hotelLat=''; state.hotelLng='';
+    document.getElementById('hotelBtnText').textContent='숙소를 검색해주세요';
+    document.getElementById('hotelAddrConfirm').style.display='none';
+    updateSummary1(); checkReady1();
+  }
+
+  function selectRange(type,el) {
+    state.range=type;
+    document.querySelectorAll('.range-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    const hotelWrap = document.getElementById('hotelAddrWrap');
+    if(type==='hotel') {
+      hotelWrap.style.display='block';
+    } else {
+      hotelWrap.style.display='none';
+      state.hotelAddr='';
+      const inp = document.getElementById('hotelAddrInput'); if(inp) inp.value='';
+      document.getElementById('hotelAddrConfirm').style.display='none';
+    }
+    updateSummary1(); checkReady1();
+  }
+
+  function onHotelInput(el) {
+    state.hotelAddr = el.value.trim();
+    const confirm = document.getElementById('hotelAddrConfirm');
+    if(state.hotelAddr.length > 3) {
+      confirm.style.display='flex';
+      document.getElementById('hotelAddrText').textContent='📍 ' + state.hotelAddr;
+    } else {
+      confirm.style.display='none';
+    }
+    updateSummary1(); checkReady1();
+  }
+
+  function clearHotelAddr() {
+    state.hotelAddr='';
+    const inp = document.getElementById('hotelAddrInput'); if(inp) inp.value='';
+    document.getElementById('hotelAddrConfirm').style.display='none';
+    updateSummary1(); checkReady1();
+  }
+  function updateSummary1() {
+    const el=document.getElementById('summary1'); let parts=[];
+    if(state.sido)parts.push(`<span class="summary-tag">📍 ${state.sido} ${state.sigungu||''}</span>`);
+    if(state.dateStart){
+      const fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
+      if(!state.dateEnd||state.dateStart.getTime()===state.dateEnd.getTime())parts.push(`<span class="summary-tag">📅 ${fmt(state.dateStart)} 당일</span>`);
+      else{const diff=Math.round((state.dateEnd-state.dateStart)/(1000*60*60*24));parts.push(`<span class="summary-tag">📅 ${fmt(state.dateStart)}~${fmt(state.dateEnd)} (${diff+1}일)</span>`);}
+    }
+    if(state.people) {
+      let peopleLabel = state.people;
+      if(state.people==='2명' && state.twoType) peopleLabel = state.twoType+' 2명';
+      else if(state.people==='친구들'||state.people==='가족') peopleLabel = state.people+' '+state.peopleCount+'명';
+      parts.push(`<span class="summary-tag">👥 ${peopleLabel}</span>`);
+    }
+    if(state.range)parts.push(`<span class="summary-tag">${state.range==='all'?'🗺️ 지역전체':'🏨 숙소주변'}</span>`);
+    el.innerHTML=parts.length?parts.join(''):'<span class="summary-empty">아직 선택된 정보가 없어요</span>';
+  }
+  function checkReady1() {
+    const peopleOk = state.people && (state.people!=='2명' || state.twoType);
+    const rangeOk = state.range==='all' || (state.range==='hotel' && state.hotelAddr && state.hotelAddr.length>3);
+    document.getElementById('cta1').classList.toggle('on',!!(state.sido&&state.dateStart&&peopleOk&&rangeOk));
+  }
+
+  // ===== 2페이지 =====
+  function pickMethod(el,method) {
+    document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected'); state.method=method;
+    document.getElementById('aiOptions').classList.toggle('show',method==='ai');
+    document.getElementById('manualOptions').classList.toggle('show',method==='manual');
+    state.mood=null; state.categories=[];
+    checkReady2();
+    toast(method==='ai'?'AI가 코스를 만들어드릴게요 🤖':'직접 담아볼까요? ✋');
+  }
+  function pickMood(el) {
+    document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected'); state.mood=el.dataset.mood;
+    checkReady2(); toast('무드 선택 완료! ✨');
+  }
+  function toggleTag(el) {
+    el.classList.toggle('selected');
+    state.tags=[...document.querySelectorAll('.tag.selected')].map(t=>t.textContent);
+  }
+  function updateSlider(el) {
+    const pct=(el.value-1)/4*100;
+    el.style.background=`linear-gradient(to right, #a78bfa ${pct}%, #2a2a40 ${pct}%)`;
+    document.getElementById('sliderTxt').textContent=sliderTxts[el.value];
+    state.move=el.value;
+  }
+  function toggleCategory(el,cat) {
+    el.classList.toggle('selected');
+    state.categories=[...document.querySelectorAll('.category-card.selected')].map(c=>c.querySelector('.category-name').textContent);
+    checkReady2();
+  }
+  function checkReady2() {
+    let ok=false;
+    if(state.method==='ai') ok=!!state.mood;
+    if(state.method==='manual') ok=true;
+    document.getElementById('cta2').classList.toggle('on',ok);
+  }
+
+  // ===== TourAPI 호출 (코랩 Flask 서버 경유) =====
+  async function fetchTourPlaces(contentTypeId, numOfRows=10) {
+    const params = new URLSearchParams({
+      contentTypeId: contentTypeId,
+      areaCode: state.sidoCode || '',
+      sigunguCode: state.sigunguCode || '',
+      numOfRows: numOfRows,
+    });
+    const days = state.dateEnd && state.dateStart ? 
+        Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1 : 1;
+      params.set('numOfRows', String(days * 10));
+      const res = await fetch(`${SERVER_URL}/api/tour?${params}`);
+    const data = await res.json();
+    return data.items || [];
+  }
+
+  // ===== Gemini API 호출 (코랩 Flask 서버 경유) =====
+  async function fetchGeminiCourse(places) {
+    const moodNames = {healing:'힐링',active:'액티브',sensibility:'감성',social:'소셜',food:'미식',minimal:'미니멀'};
+    const moodName = moodNames[state.mood] || state.mood;
+    const placeList = places.map((p,i)=>`${i+1}. ${p.title} (${p.cat1||'관광'})`).join('\n');
+    const lazyNote = state.lazy ? '이동거리를 최소화해주세요. 가까운 장소 위주로.' : '';
+    const weatherDesc = document.getElementById('weatherDesc');
+    const weatherTemp = document.getElementById('weatherTemp');
+    const weatherNote = weatherDesc ? `현재 날씨: ${weatherTemp?.textContent||''} ${weatherDesc.textContent}` : '';
+    const isBadWeather = weatherDesc && (weatherDesc.textContent.includes('비') || weatherDesc.textContent.includes('눈') || weatherDesc.textContent.includes('흐'));
+    const weatherAdvice = isBadWeather ? '날씨가 좋지 않으니 실내 위주로 코스를 구성해주세요.' : '';
+    const days = state.dateEnd && state.dateStart
+      ? Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1 : 1;
+    const prompt = `당신은 여행 코스 전문가입니다.
+다음 정보를 바탕으로 최적의 여행 코스를 만들어주세요.
+
+여행지: ${state.sido} ${state.sigungu}
+여행 기간: ${days}일
+여행 무드: ${moodName}
+동행: ${state.people} ${state.peopleCount}명${state.twoType ? ' ('+state.twoType+')' : ''}${state.hasKids ? ' (아이 있음)' : ''}${state.hasElder ? ' (어르신 있음)' : ''}
+태그: ${state.tags.join(', ')||'없음'}
+${lazyNote}
+${weatherNote ? weatherNote+'\n' : ''}${weatherAdvice ? weatherAdvice+'\n' : ''}
+후보 장소 목록:
+${placeList}
+
+반드시 위 후보 장소 목록에 있는 장소만 선택하세요. 목록에 없는 장소는 절대 추가하지 마세요.
+반드시 위 후보 장소 목록에 있는 장소만 선택하세요. 목록에 없는 장소는 절대 추가하지 마세요.
+위 장소 중 ${moodName} 무드에 가장 적합한 ${days * 4}~${days * 5}곳을 선택해서 날짜별로 코스를 짜주세요. ${days}일이면 하루에 4~5곳씩 배치해주세요.
+오전 10시 시작 기준으로 각 장소 방문 시간과 소요 시간을 포함해주세요.
+점심(12:00~13:00)과 저녁(18:00~19:00) 식사 시간도 코스에 자연스럽게 포함해주세요.
+식사는 별도 장소로 추가하거나 근처 맛집을 추천해주세요.
+반드시 아래 JSON 형식으로만 응답하세요 (다른 텍스트 없이):
+{
+  "course_title": "코스 제목",
+  "course_description": "코스 한줄 설명",
+  "places": [
+    {
+      "order": 1,
+      "title": "장소명",
+      "start_time": "10:00",
+      "duration": "1시간 30분",
+      "reason": "이 장소를 선택한 이유 (1~2문장)",
+      "tip": "여행 팁"
+    }
+  ]
+}`;
+
+    const res = await fetch(`${SERVER_URL}/api/gemini`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({prompt})
+    });
+    const data = await res.json();
+    const clean = data.text.replace(/```json|```/g,'').trim();
+    return JSON.parse(clean);
+  }
+
+  // ===== 코스 시작 =====
+  async function startCourse() {
+    goPage(3);
+    document.getElementById('manualPickWrap').style.display='none';
+    document.getElementById('loadingWrap').style.display='block';
+    document.getElementById('resultWrap').style.display='none';
+
+    // 직접 담기면 직접 담기 페이지로
+    if(state.method==='manual') {
+      document.getElementById('loadingWrap').style.display='none';
+      document.getElementById('manualPickWrap').style.display='block';
+      manualSelectedPlaces = [];
+      renderManualSelected();
+      switchManualTab(document.querySelector('.manual-tab'), '관광지', '12');
+      return;
+    }
+
+    try {
+      // 1. TourAPI로 장소 가져오기
+      document.getElementById('loadingText').textContent = 'TourAPI에서 장소를 검색하고 있어요...';
+      let contentTypes = [];
+      if(state.method==='ai') contentTypes = moodContentType[state.mood]||['12'];
+      else contentTypes = state.categories.map(c=>categoryContentType[c]||'12');
+
+      const uniqueTypes = [...new Set(contentTypes)];
+      let allPlaces = [];
+      for(const ct of uniqueTypes) {
+        const places = await fetchTourPlaces(ct, 20);
+        allPlaces = allPlaces.concat(places);
+      }
+
+      // 음식점 항상 추가
+      if(!uniqueTypes.includes('39')) {
+        const foodPlaces = await fetchTourPlaces('39', 10);
+        allPlaces = allPlaces.concat(foodPlaces);
+      }
+
+      if(allPlaces.length === 0) {
+        toast('해당 지역의 장소를 찾지 못했어요 😢');
+        document.getElementById('loadingText').textContent = '장소를 찾지 못했어요. 다른 지역을 선택해보세요.';
+        return;
+      }
+
+      // 2. Gemini로 코스 생성
+      document.getElementById('loadingText').textContent = 'AI가 최적의 코스를 만들고 있어요...';
+      let courseData;
+      if(state.method==='ai') {
+        courseData = await fetchGeminiCourse(allPlaces);
+      } else {
+        // 직접 담기는 장소를 순서대로 보여주기
+        courseData = {
+          course_title: `${state.sido} ${state.categories.join('+')} 코스`,
+          course_description: '선택한 카테고리의 장소들로 구성한 코스예요',
+          places: allPlaces.slice(0,5).map((p,i)=>({
+            order:i+1, title:p.title, reason:p.addr1||'', tip:'즐거운 여행 되세요!'
+          }))
+        };
+      }
+
+      // 3. 원본 데이터 매핑
+      state.courseItems = courseData.places.map(p=>{
+        const original = allPlaces.find(a=>a.title===p.title) || {};
+        return {
+          ...p,
+          addr: original.addr1||'주소 정보 없음',
+          img: (original.firstimage||'').replace('http://','https://'),
+          mapx: original.mapx||'',
+          mapy: original.mapy||'',
+          start_time: p.start_time||'',
+          duration: p.duration||'',
+          contentid: original.contentid||'',
+          contenttypeid: original.contenttypeid||'12',
+          removed: false
+        };
+      });
+
+      // 4. 렌더링
+      document.getElementById('courseTitle').textContent = courseData.course_title;
+      document.getElementById('courseSubtitle').textContent = courseData.course_description;
+      renderCourse();
+
+      document.getElementById('loadingWrap').style.display='none';
+      document.getElementById('resultWrap').style.display='block';
+      toast('코스가 완성됐어요! 🎉');
+      fetchWeather();
+      setTimeout(renderInlineMap, 500);
+
+    } catch(e) {
+      console.error(e);
+      document.getElementById('loadingText').textContent = '오류가 발생했어요: '+e.message;
+      toast('코스 생성 중 오류가 발생했어요 😢');
+    }
+  }
+
+  // ===== 코스 렌더링 =====
+  let currentDay = 1;
+
+  function renderDayTabs() {
+    const tabs = document.getElementById('dayTabs');
+    if(!tabs) return;
+    if(!state.dateStart || !state.dateEnd || state.dateStart.getTime()===state.dateEnd.getTime()) {
+      tabs.style.display='none'; return;
+    }
+    const days = Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1;
+    if(days<=1) { tabs.style.display='none'; return; }
+    tabs.style.display='flex';
+    tabs.innerHTML='';
+    for(let i=1;i<=days;i++) {
+      const btn = document.createElement('button');
+      btn.className = 'day-tab' + (i===currentDay?' active':'');
+      const d = new Date(state.dateStart);
+      d.setDate(d.getDate()+i-1);
+      btn.textContent = `${i}일차 (${d.getMonth()+1}/${d.getDate()})`;
+      btn.onclick = () => { currentDay=i; renderDayTabs(); renderCourse(); };
+      tabs.appendChild(btn);
+    }
+  }
+
+  function renderCourse() {
+    const list = document.getElementById('courseList');
+    const summary = document.getElementById('courseSummaryList');
+    list.innerHTML=''; summary.innerHTML='';
+    renderDayTabs();
+
+    // 날짜별 필터링
+    const days = state.dateEnd && state.dateStart && state.dateStart.getTime()!==state.dateEnd.getTime()
+      ? Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1 : 1;
+    const itemsPerDay = Math.ceil(state.courseItems.length / days);
+    const startIdx = (currentDay-1) * itemsPerDay;
+    const endIdx = startIdx + itemsPerDay;
+    const dayItems = days>1 ? state.courseItems.slice(startIdx, endIdx) : state.courseItems;
+    const dayOffset = (currentDay-1) * itemsPerDay;
+
+    const active = dayItems.filter(p=>!p.removed);
+    active.forEach((p,i)=>{
+      summary.innerHTML += `<span class="course-summary-item">${i+1}. ${p.title}</span>`;
+    });
+
+    dayItems.forEach((p,idx)=>{
+      const realIdx = dayOffset + idx;
+      const card = document.createElement('div');
+      card.className = 'course-card' + (p.removed?' removed':'');
+      const timeInfo = p.start_time ? `<div style="font-size:0.8rem;color:#fbbf24;margin-bottom:6px">⏰ ${p.start_time} · ${p.duration||''}</div>` : '';
+      const isFav = isFavorite(p.title);
+      const imgHtml = p.img
+        ? `<img src="${p.img}" class="course-img" onerror="this.style.display='none'">`
+        : `<div class="course-img-placeholder">🗺️</div>`;
+      card.innerHTML = `
+        ${p.removed ? '' : imgHtml}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="course-num" style="margin-bottom:0">${p.removed?'✕':p.order}</div>
+          <button class="fav-btn" onclick="toggleFavorite('${p.title.replace(/'/g,"\'")}','${(p.addr||'').replace(/'/g,"\'")}','${p.img||''}',${p.mapy||0},${p.mapx||0})">${isFav?'❤️':'🤍'}</button>
+        </div>
+        ${timeInfo}
+        <div class="course-name">${p.title}</div>
+        <div style="font-size:0.72rem;color:#a78bfa;margin-bottom:4px">${getTypeName(p.contenttypeid||'12')}</div>
+        <div class="course-category">${p.addr}</div>
+        <div class="course-desc">${p.reason}</div>
+        <div class="course-addr">💡 ${p.tip}</div>
+        <div class="course-actions">
+          ${p.removed
+            ? `<button class="course-restore-btn" onclick="restorePlace(${realIdx})">↩ 다시 추가</button>`
+            : `<button class="course-remove-btn" onclick="removePlace(${realIdx})">✕ 빼기</button>
+               <button class="course-kakao-btn" onclick="openKakaoPlace('${p.title}',${p.mapy||0},${p.mapx||0})">카카오맵 보기</button>
+               ${p.contentid ? '<button class="course-remove-btn" onclick="openDetailModal(\'' + p.contentid + '\',\'12\')" >📋 더보기</button>' : ''}` 
+          }
+        </div>`;
+      list.appendChild(card);
+
+      // 다음 장소까지 이동 시간 표시
+      const nextPlace = dayItems[idx+1];
+      if(!p.removed && nextPlace && !nextPlace.removed && p.mapx && p.mapy && nextPlace.mapx && nextPlace.mapy) {
+        const arrow = document.createElement('div');
+        arrow.style.cssText = 'text-align:center;color:#555;font-size:0.78rem;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:6px';
+        const dist = getDistance(parseFloat(p.mapy), parseFloat(p.mapx), parseFloat(nextPlace.mapy), parseFloat(nextPlace.mapx));
+        const transport = state.transport || 'car';
+        const timeMin = transport==='walk' ? Math.round(dist/0.08) : transport==='car' ? Math.round(dist/0.6) : Math.round(dist/0.3);
+        const icon = transport==='walk'?'🚶':transport==='car'?'🚗':'🚌';
+        arrow.innerHTML = `<span style="flex:1;height:1px;background:#2a2a40"></span><span>${icon} 약 ${timeMin}분 (${dist.toFixed(1)}km)</span><span style="flex:1;height:1px;background:#2a2a40"></span>`;
+        list.appendChild(arrow);
+      }
+    });
+  }
+
+  function getDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2-lat1) * Math.PI/180;
+    const dLng = (lng2-lng1) * Math.PI/180;
+    const a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+      Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  let lastRemovedIdx = null;
+
+  function removePlace(idx) {
+    state.courseItems[idx].removed = true;
+    state.courseItems[idx].order = '✕';
+    lastRemovedIdx = idx;
+    renderCourse();
+    // 취소 토스트
+    const t = document.getElementById('toast');
+    t.innerHTML = '장소를 제거했어요 &nbsp;<button onclick="undoRemove()" style="background:rgba(167,139,250,0.2);border:1px solid #a78bfa;border-radius:6px;color:#a78bfa;padding:2px 10px;cursor:pointer;font-family:Gowun Dodum,sans-serif;font-size:0.8rem">취소</button>';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 4000);
+  }
+
+  function undoRemove() {
+    if(lastRemovedIdx !== null) {
+      state.courseItems[lastRemovedIdx].removed = false;
+      let order = 1;
+      state.courseItems.forEach(p=>{ if(!p.removed) p.order=order++; });
+      lastRemovedIdx = null;
+      renderCourse();
+      toast('취소했어요! ↩');
+    }
+  }
+
+  function restorePlace(idx) {
+    state.courseItems[idx].removed = false;
+    // 순서 재정렬
+    let order = 1;
+    state.courseItems.forEach(p=>{ if(!p.removed) p.order=order++; });
+    renderCourse();
+    toast('장소를 다시 추가했어요! ✅');
+  }
+
+  // ===== 이동수단 =====
+  function pickTransport(el, type) {
+    document.querySelectorAll('.transport-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected'); state.transport=type;
+    toast({walk:'🚶 도보 경로로 설정했어요',car:'🚗 자동차 경로로 설정했어요',traffic:'🚌 대중교통 경로로 설정했어요'}[type]);
+    setTimeout(renderInlineMap, 300);
+  }
+
+  // ===== 카카오맵 연동 =====
+  function openKakaoPlace(name, lat, lng) {
+    if(lat&&lng) window.open(`https://map.kakao.com/link/map/${name},${lat},${lng}`,'_blank');
+    else window.open(`https://map.kakao.com/link/search/${encodeURIComponent(name)}`,'_blank');
+  }
+
+  function openKakaoRoute() {
+    const active = state.courseItems.filter(p=>!p.removed&&p.mapx&&p.mapy);
+    if(active.length < 2) { toast('경로를 표시하려면 장소가 2개 이상 필요해요!'); return; }
+    const transport = state.transport||'car';
+    const from = active[0];
+    const to = active[active.length-1];
+    const via = active.slice(1,-1);
+    let url = `https://map.kakao.com/link/by/${transport}/${from.title},${from.mapy},${from.mapx}`;
+    via.forEach(p=>{ url+=`/${p.title},${p.mapy},${p.mapx}`; });
+    url+=`/${to.title},${to.mapy},${to.mapx}`;
+    window.open(url,'_blank');
+  }
+
+  // ===== 장소 추가 =====
+  async function searchAddByKeyword() {
+    const keyword = document.getElementById('addSearchInput').value.trim();
+    if(!keyword) { toast('검색어를 입력해주세요!'); return; }
+    const results = document.getElementById('addResults');
+    results.innerHTML = '<div style="color:#666;font-size:0.85rem;padding:10px">검색 중...</div>';
+    results.classList.add('show');
+    try {
+      const res = await fetch(`${SERVER_URL}/api/search?keyword=${encodeURIComponent(keyword)}`);
+      const data = await res.json();
+      if(data.documents && data.documents.length > 0) {
+        results.innerHTML = '';
+        data.documents.forEach(p => {
+          const div = document.createElement('div');
+          div.className = 'add-result-item';
+          div.innerHTML = `
+            <div class="add-result-info">
+              <div class="add-result-name">${p.place_name}</div>
+              <div class="add-result-addr">${p.road_address_name||p.address_name}</div>
+            </div>
+            <button class="add-result-btn" onclick="addPlace('${p.place_name.replace(/'/g,"\'")}','${(p.road_address_name||p.address_name).replace(/'/g,"\'")}','${p.x||''}','${p.y||''}')">+ 추가</button>`;
+          results.appendChild(div);
+        });
+      } else {
+        results.innerHTML = '<div style="color:#666;font-size:0.85rem;padding:10px">검색 결과가 없어요 😢</div>';
+      }
+    } catch(e) {
+      results.innerHTML = '<div style="color:#f87171;font-size:0.85rem;padding:10px">오류가 발생했어요 😢</div>';
+    }
+  }
+
+  function toggleAddMood(el, mood) {
+    document.querySelectorAll('.add-mood-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected'); state.addMood=mood;
+  }
+
+  async function searchAddPlace() {
+    if(!state.addMood) { toast('카테고리를 먼저 선택해주세요!'); return; }
+    const results = document.getElementById('addResults');
+    results.innerHTML='<div style="color:#666;font-size:0.85rem;padding:10px">검색 중...</div>';
+    results.classList.add('show');
+    try {
+      let places = [];
+      if(state.addMood === '즐겨찾기') {
+        places = getFavorites().map(f=>({title:f.title, addr1:f.addr, firstimage:f.img, mapx:f.lng, mapy:f.lat, contentid:'', contenttypeid:'12'}));
+      } else {
+        const ct = categoryContentType[state.addMood]||'12';
+        places = await fetchTourPlaces(ct, 10);
+      }
+      if(places.length===0){ results.innerHTML='<div style="color:#666;font-size:0.85rem;padding:10px">검색 결과가 없어요</div>'; return; }
+      results.innerHTML='';
+      places.slice(0,5).forEach(p=>{
+        const div=document.createElement('div'); div.className='add-result-item';
+        div.innerHTML=`
+          <div class="add-result-info">
+            <div class="add-result-name">${p.title}</div>
+            <div class="add-result-addr">${p.addr1||''}</div>
+          </div>
+          <button class="add-result-btn" onclick="addPlace('${p.title.replace(/'/g,"\\'")}','${p.addr1||''}','${p.mapx||''}','${p.mapy||''}')">+ 추가</button>`;
+        results.appendChild(div);
+      });
+    } catch(e) { results.innerHTML='<div style="color:#f87171;font-size:0.85rem;padding:10px">오류가 발생했어요</div>'; }
+  }
+
+  function addPlace(title, addr, mapx, mapy) {
+    const days = state.dateEnd && state.dateStart && state.dateStart.getTime()!==state.dateEnd.getTime()
+      ? Math.round((new Date(state.dateEnd)-new Date(state.dateStart))/(1000*60*60*24))+1 : 1;
+    const itemsPerDay = days > 1 ? Math.ceil(state.courseItems.length / days) : state.courseItems.length;
+    const insertIdx = days > 1 ? currentDay * itemsPerDay : state.courseItems.length;
+    const maxOrder = Math.max(...state.courseItems.filter(p=>!p.removed).map(p=>p.order),0);
+    const newPlace = {
+      order: maxOrder+1, title, reason: addr, tip: '새로 추가한 장소예요!',
+      addr, mapx, mapy, removed: false, start_time: '', duration: '', contentid: '', contenttypeid: '12'
+    };
+    state.courseItems.splice(insertIdx, 0, newPlace);
+    let order = 1;
+    state.courseItems.forEach(p=>{ if(!p.removed) p.order=order++; });
+    renderCourse();
+    document.getElementById('addResults').classList.remove('show');
+    toast(title+' 코스에 추가했어요! ✅');
+  }
+
+  // ===== 페이지 전환 =====
+  function toggleLazy(el) {
+    const check = document.getElementById('lazyCheck');
+    state.lazy = !state.lazy;
+    if(state.lazy) {
+      check.innerHTML = '✓';
+      check.style.background = '#a78bfa';
+      check.style.borderColor = '#a78bfa';
+      check.style.color = '#fff';
+      check.style.fontSize = '0.8rem';
+      el.style.borderColor = '#a78bfa';
+    } else {
+      check.innerHTML = '';
+      check.style.background = '#0d0d14';
+      check.style.borderColor = '#2a2a40';
+      el.style.borderColor = '#2a2a40';
+    }
+  }
+
+  function goPage(num) {
+    // 1페이지로 돌아가면 코스 관련 state 초기화
+    if(num===1) {
+      state.method=null; state.mood=null; state.tags=[]; state.categories=[];
+      state.courseItems=[]; currentDay=1;
+      document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('selected'));
+      document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('selected'));
+      document.getElementById('aiOptions').classList.remove('show');
+      document.getElementById('manualOptions').classList.remove('show');
+    }
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page'+num).classList.add('active');
+    window.scrollTo(0,0);
+    // 고정 뒤로가기 버튼 처리
+    const fixedBack = document.getElementById('fixedBack');
+    if(num===1) fixedBack.classList.remove('show');
+    else fixedBack.classList.add('show');
+    // 페이지별 뒤로가기 대상 설정
+    fixedBack.dataset.target = num-1;
+  }
+
+  function fixedBackClick() {
+    const target = parseInt(document.getElementById('fixedBack').dataset.target)||1;
+    goPage(target);
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  initCalendar();
+</script>
+
+
+</body></html>
