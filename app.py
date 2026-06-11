@@ -106,6 +106,8 @@ def get_gemini():
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GOOGLE_KEY}"
     res = requests.post(url, json={"contents":[{"parts":[{"text":prompt}]}]})
     data = res.json()
+    if "candidates" not in data:
+        return jsonify({"error": str(data)}), 500
     text = data["candidates"][0]["content"]["parts"][0]["text"]
     return make_response(jsonify({"text": text}))
 
